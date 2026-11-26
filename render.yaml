@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: grabbr
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: ACCESS_PASSWORD   # you'll be asked to choose one when you deploy
+        sync: false
+      - key: MAX_HEIGHT        # highest quality offered online (saves bandwidth)
+        value: "1080"
+      - key: KEEP_MINUTES      # finished files are deleted after this many minutes
+        value: "30"
