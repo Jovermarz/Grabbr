@@ -128,10 +128,12 @@
   .paste{height:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:7px}
   .paste:hover{color:var(--text);background:var(--fill)}
   .bar .primary{height:46px}
-  .works{margin-top:16px;font-size:13px;color:var(--faint);text-align:center;letter-spacing:-.005em}
-  .works b{white-space:nowrap;font-weight:500;color:var(--muted);transition:color .25s}
-  .works b.on{color:var(--text)}
-  .works em{font-style:normal;margin:0 6px;opacity:.6}
+  .works{margin-top:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:13px}
+  .works b{white-space:nowrap;font-weight:500;color:var(--muted);padding:6px 13px;border-radius:999px;border:1px solid transparent;
+    transition:color .3s,background .3s,border-color .3s,box-shadow .4s,transform .3s}
+  .works b.on{color:var(--text);border-color:rgba(var(--accent-rgb),.7);transform:translateY(-1px);
+    background:radial-gradient(120% 160% at 50% 150%,rgba(var(--accent-rgb),.35),transparent 65%),var(--surface);
+    box-shadow:0 0 0 3px rgba(var(--accent-rgb),.1),0 8px 20px -8px rgba(var(--accent-rgb),.8),inset 0 1px 0 var(--highlight)}
 
   /* error */
   .err{display:none;margin-top:16px;padding:14px 18px;border-radius:18px;border-color:rgba(255,69,58,.25);
@@ -241,7 +243,8 @@
     .bar .primary{flex:1}
     .media{flex-direction:column;align-items:stretch}
     .thumb{width:100%}
-    .works em{margin:0 3px}
+    .works{gap:2px}
+    .works b{padding:5px 10px}
   }
 </style>
 </head>
@@ -274,7 +277,7 @@
     </form>
   </div>
   <div class="works" id="chips">
-    <b data-p="youtube">YouTube</b> <em>·</em> <b data-p="tiktok">TikTok</b> <em>·</em> <b data-p="instagram">Instagram</b> <em>·</em> <b data-p="x">X</b> <em>·</em> <b data-p="facebook">Facebook</b> <em>·</em> <b data-p="snapchat">Snapchat</b> <em>·</em> <b data-p="other">and more</b>
+    <b data-p="youtube">YouTube</b> <b data-p="tiktok">TikTok</b> <b data-p="instagram">Instagram</b> <b data-p="x">X</b> <b data-p="facebook">Facebook</b> <b data-p="snapchat">Snapchat</b> <b data-p="other">and more</b>
   </div>
   <div class="glass err" id="err"><div class="row-i"><i data-i="alert"></i><span id="errMsg"></span></div></div>
 
