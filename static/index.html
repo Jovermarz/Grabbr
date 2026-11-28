@@ -3,117 +3,253 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grabbr — save videos & audio</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23d4ff3f'/><path d='M32 14v26m0 0-10-10m10 10 10-10M18 48h28' stroke='%23111' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<title>Grabbr: save videos & audio</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='20' fill='%236C4DF6'/><path d='M32 15v24m0 0-9-9m9 9 9-9M20 48h24' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<script>
+  // apply saved theme before paint (no flash)
+  (function(){ var t; try { t = localStorage.getItem('grabbr-theme'); } catch(e){}
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; })();
+</script>
 <style>
+  /* ================================================================
+     PALETTE: swap these values to re-theme the whole app.
+     Light theme first, dark theme below.
+     ================================================================ */
   :root{
-    --bg:#0e0f11; --panel:#16181b; --panel2:#1d2024; --line:#2a2e33; --text:#eef0f2; --muted:#8b929a;
-    --accent:#d4ff3f; --accent-ink:#111; --danger:#ff6b6b; --ok:#5be39b; --r:14px;
+    --bg:#FFF8F1;          /* page background */
+    --blob1:#FFD9C2;       /* soft background shapes */
+    --blob2:#E4DCFF;
+    --card:#FFFFFF;        /* cards & panels */
+    --soft:#F7F1EA;        /* buttons, option tiles */
+    --soft-hover:#F0E8DE;
+    --line:#EDE3D7;        /* borders */
+    --text:#2A2238;
+    --muted:#7A7088;
+    --primary:#6C4DF6;     /* main brand colour */
+    --primary-hover:#5B3DE8;
+    --primary-ink:#FFFFFF; /* text on primary */
+    --primary-soft:#EEE9FF;
+    --accent:#FF8A5B;      /* fun secondary colour */
+    --ok:#17A866; --ok-soft:#E2F6EB;
+    --danger:#E0484D; --danger-soft:#FDECEC;
+    --shadow:0 10px 30px -12px rgba(60,35,120,.18), 0 2px 6px rgba(60,35,120,.06);
   }
+  :root[data-theme="dark"]{
+    --bg:#15121D; --blob1:#3A2340; --blob2:#26215A;
+    --card:#1F1B2A; --soft:#2A2538; --soft-hover:#332D44; --line:#352F48;
+    --text:#F4F1FA; --muted:#A79FB8;
+    --primary:#9C88FF; --primary-hover:#AE9DFF; --primary-ink:#17132A; --primary-soft:#2E2752;
+    --accent:#FF9E78;
+    --ok:#4BD997; --ok-soft:#173527; --danger:#FF7B80; --danger-soft:#3B1E24;
+    --shadow:0 10px 30px -12px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15121D; --blob1:#3A2340; --blob2:#26215A;
+      --card:#1F1B2A; --soft:#2A2538; --soft-hover:#332D44; --line:#352F48;
+      --text:#F4F1FA; --muted:#A79FB8;
+      --primary:#9C88FF; --primary-hover:#AE9DFF; --primary-ink:#17132A; --primary-soft:#2E2752;
+      --accent:#FF9E78;
+      --ok:#4BD997; --ok-soft:#173527; --danger:#FF7B80; --danger-soft:#3B1E24;
+      --shadow:0 10px 30px -12px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3);
+    }
+  }
+
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+    font:16px/1.5 ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+    transition:background .3s,color .3s}
+  body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.7;pointer-events:none}
+  body::before{width:420px;height:420px;background:var(--blob1);top:-140px;right:-120px}
+  body::after{width:380px;height:380px;background:var(--blob2);bottom:-160px;left:-140px}
   button,input,select{font:inherit;color:inherit}
-  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
-  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
-  .logo i{width:32px;height:32px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
-  .icon-btn{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--muted);display:flex;gap:6px;align-items:center}
-  .icon-btn:hover{color:var(--text);border-color:#3a3f45}
-  h1{font-size:clamp(28px,5.5vw,44px);line-height:1.05;letter-spacing:-.035em;margin:0 0 10px;font-weight:800}
-  h1 em{font-style:normal;color:var(--accent)}
-  .sub{color:var(--muted);margin:0 0 22px}
-  .platforms{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
-  .chip{font-size:12.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);transition:.2s}
-  .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
-  .bar{display:flex;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:7px;transition:border-color .2s}
-  .bar:focus-within{border-color:#4a5058}
-  .bar input{flex:1;min-width:0;background:none;border:0;outline:0;padding:10px 10px;font-size:16px}
-  .bar input::placeholder{color:#5f666e}
-  .btn{border:0;border-radius:10px;padding:10px 18px;cursor:pointer;font-weight:700;white-space:nowrap}
-  .btn.ghost{background:var(--panel2);color:var(--text)}
-  .btn.ghost:hover{background:#262a2f}
-  .btn.primary{background:var(--accent);color:var(--accent-ink)}
-  .btn.primary:hover{filter:brightness(1.06)}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
-  .err{margin-top:14px;padding:12px 14px;border-radius:12px;background:#2a1717;border:1px solid #4d2323;color:#ffc9c9;white-space:pre-wrap;display:none}
-  .card{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:none}
-  .media{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:16px}
-  .thumb{aspect-ratio:16/10;border-radius:10px;background:var(--panel2) center/cover;position:relative;overflow:hidden}
-  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.75);font-size:12px;padding:1px 6px;border-radius:5px}
-  .meta h2{font-size:17px;margin:0 0 4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .meta .who{color:var(--muted);font-size:13.5px}
-  .tag{display:inline-block;margin-top:8px;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--panel2);color:var(--muted);text-transform:capitalize}
-  .tabs{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .tab{flex:1;background:none;border:0;padding:12px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent}
-  .tab.on{color:var(--text);border-bottom-color:var(--accent)}
-  .opts{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-  .opt{background:var(--panel2);border:1.5px solid transparent;border-radius:11px;padding:11px 12px;cursor:pointer;text-align:left}
-  .opt b{display:block;font-size:15px}
-  .opt small{color:var(--muted);font-size:12px}
-  .opt.on{border-color:var(--accent);background:#20251a}
-  .opt .hd{font-size:10px;font-weight:800;background:var(--accent);color:var(--accent-ink);padding:1px 5px;border-radius:4px;margin-left:5px;vertical-align:2px}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 18px 50px}
+
+  /* header */
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em}
+  .logo i{width:40px;height:40px;border-radius:13px;background:var(--primary);display:grid;place-items:center;
+    box-shadow:0 6px 16px -6px var(--primary);transform:rotate(-6deg);transition:transform .3s}
+  .logo:hover i{transform:rotate(6deg) scale(1.05)}
+  .tools{display:flex;gap:8px}
+  .round{height:42px;min-width:42px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+    display:flex;align-items:center;justify-content:center;gap:6px;color:var(--text);font-size:14px;font-weight:600;box-shadow:var(--shadow);transition:.2s}
+  .round:hover{transform:translateY(-1px);border-color:var(--primary)}
+  .round .ico{font-size:18px;line-height:1}
+
+  /* hero */
+  .hello{display:inline-block;font-size:13px;font-weight:700;color:var(--primary);background:var(--primary-soft);
+    padding:5px 12px;border-radius:99px;margin-bottom:12px}
+  h1{font-size:clamp(30px,6.5vw,46px);line-height:1.08;letter-spacing:-.03em;margin:0 0 10px;font-weight:850}
+  h1 .hl{color:var(--primary);position:relative;white-space:nowrap}
+  h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:.22em;background:var(--accent);opacity:.35;border-radius:6px;z-index:-1}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:17px}
+
+  /* steps */
+  .steps{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--muted);
+    padding:6px 12px 6px 6px;border-radius:99px;background:var(--card);border:1px solid var(--line);transition:.3s}
+  .step b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:13px;transition:.3s}
+  .step.on{color:var(--text);border-color:var(--primary)}
+  .step.on b{background:var(--primary);color:var(--primary-ink)}
+  .step.did b{background:var(--ok);color:#fff}
+
+  /* input */
+  .grab{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:10px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+  .grab:focus-within{border-color:var(--primary);box-shadow:0 0 0 5px var(--primary-soft),var(--shadow)}
+  .grab form{display:flex;gap:8px;align-items:center}
+  .field-wrap{flex:1;display:flex;align-items:center;gap:8px;min-width:0;padding-left:10px}
+  .field-wrap .link-ico{font-size:20px}
+  #url{flex:1;min-width:0;border:0;outline:0;background:none;font-size:17px;padding:12px 4px}
+  #url::placeholder{color:var(--muted);opacity:.8}
+  .btn{border:0;border-radius:16px;padding:13px 20px;font-weight:800;white-space:nowrap;transition:transform .15s,background .2s,filter .2s}
+  .btn:active{transform:scale(.97)}
+  .btn.soft{background:var(--soft);color:var(--text)}
+  .btn.soft:hover{background:var(--soft-hover)}
+  .btn.main{background:var(--primary);color:var(--primary-ink);box-shadow:0 8px 18px -8px var(--primary)}
+  .btn.main:hover{background:var(--primary-hover)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .works{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;font-size:13px;color:var(--muted)}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;transition:.25s}
+  .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .chip.on{background:var(--text);color:var(--bg);border-color:var(--text);transform:translateY(-2px) scale(1.05)}
+
+  /* messages */
+  .err{display:none;margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--danger-soft);color:var(--text);
+    border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);white-space:pre-wrap;animation:pop .3s}
+  .err::before{content:"😕  ";}
+
+  /* result card */
+  .card{display:none;margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;animation:rise .35s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}}
+  .media{display:grid;grid-template-columns:190px 1fr;gap:16px;padding:16px;align-items:center}
+  .thumb{aspect-ratio:16/10;border-radius:16px;background:var(--soft);position:relative;overflow:hidden;display:grid;place-items:center;font-size:34px}
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:7px}
+  .meta h2{font-size:18px;margin:0 0 4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .meta .who{color:var(--muted);font-size:14px}
+  .tag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft)}
+  .tag i{width:8px;height:8px;border-radius:50%}
+  .pick{padding:4px 16px 0}
+  .switch{display:flex;background:var(--soft);border-radius:16px;padding:4px;gap:4px}
+  .tab{flex:1;border:0;background:none;padding:11px;border-radius:12px;font-weight:800;color:var(--muted);transition:.2s}
+  .tab.on{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .opts{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .opt{position:relative;background:var(--soft);border:2px solid transparent;border-radius:18px;padding:12px 14px;text-align:left;transition:.18s}
+  .opt:hover{background:var(--soft-hover);transform:translateY(-2px)}
+  .opt .e{font-size:22px;display:block;margin-bottom:4px}
+  .opt b{display:block;font-size:16px}
+  .opt small{color:var(--muted);font-size:12.5px;line-height:1.35;display:block}
+  .opt .sz{font-weight:700;color:var(--text);opacity:.7;margin-top:2px}
+  .opt.on{border-color:var(--primary);background:var(--primary-soft)}
+  .opt.on::after{content:"✓";position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--primary);color:var(--primary-ink);
+    display:grid;place-items:center;font-size:12px;font-weight:900}
   .go{padding:0 16px 16px}
-  .go .btn{width:100%;padding:14px;font-size:16px}
-  .progress{padding:0 16px 18px;display:none}
-  .track{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
-  .fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
-  .fill.pulse{width:100%!important;background:linear-gradient(90deg,var(--panel2),var(--accent),var(--panel2));background-size:200% 100%;animation:sh 1.2s linear infinite}
-  @keyframes sh{to{background-position:-200% 0}}
-  .pinfo{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:8px}
-  .done{padding:0 16px 18px;display:none}
-  .done .ok{display:flex;align-items:center;gap:10px;background:#142319;border:1px solid #224d33;border-radius:12px;padding:12px 14px;color:#c9ffe0;margin-bottom:10px}
-  .ok #doneName{overflow-wrap:anywhere}
-  .ok small{display:block;color:#8fd6ac;font-size:12.5px;margin-top:2px}
+  .go .btn{width:100%;padding:16px;font-size:17px;border-radius:18px}
+
+  /* progress */
+  .progress{display:none;padding:6px 18px 22px;text-align:center}
+  .progress .big{font-size:38px;display:block;animation:bob 1.2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  .track{height:14px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:12px}
+  .fill{height:100%;width:0;border-radius:99px;transition:width .35s;
+    background:repeating-linear-gradient(-45deg,var(--primary) 0 12px,color-mix(in srgb,var(--primary) 78%,white) 12px 24px);
+    background-size:34px 34px;animation:stripes .8s linear infinite}
+  @keyframes stripes{to{background-position:34px 0}}
+  .fill.pulse{width:100%!important;opacity:.75}
+  #pstatus{font-weight:800;font-size:17px}
+  .pinfo{font-size:13.5px;color:var(--muted);margin-top:8px;min-height:20px}
+
+  /* done */
+  .done{display:none;padding:8px 16px 18px;text-align:center}
+  .done .yay{font-size:46px;display:block;animation:pop .4s}
+  .done h3{margin:4px 0 2px;font-size:22px}
+  .ok{background:var(--ok-soft);border-radius:16px;padding:12px 14px;margin:12px 0;text-align:left}
+  #doneName{font-weight:700;overflow-wrap:anywhere}
+  #doneNote{display:block;color:var(--muted);font-size:13px;margin-top:2px}
   .row{display:flex;gap:8px;flex-wrap:wrap}
   .row .btn{flex:1}
-  section.hist{margin-top:40px}
+
+  /* history */
+  section.hist{margin-top:38px}
   .hhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  .hhead h3{margin:0;font-size:15px;color:var(--muted);font-weight:600}
-  .link{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;text-decoration:underline}
-  .hitem{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;border:1px solid transparent}
-  .hitem:hover{background:var(--panel);border-color:var(--line)}
-  .hitem img,.hitem .ph{width:64px;height:40px;border-radius:7px;object-fit:cover;background:var(--panel2);flex:none}
+  .hhead h3{margin:0;font-size:17px}
+  .link{background:none;border:0;color:var(--muted);font-size:13.5px;font-weight:600;text-decoration:underline}
+  .hitem{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;transition:.2s}
+  .hitem:hover{transform:translateX(3px);border-color:var(--primary)}
+  .hitem img,.hitem .ph{width:62px;height:42px;border-radius:11px;object-fit:cover;background:var(--soft);flex:none;display:grid;place-items:center}
   .hitem .t{flex:1;min-width:0}
-  .hitem .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-  .hitem .t small{color:var(--muted);font-size:12px}
-  .empty{color:#5f666e;font-size:14px;padding:10px}
-  dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(460px,92vw)}
-  dialog::backdrop{background:rgba(0,0,0,.6)}
-  dialog h3{margin:0 0 16px}
-  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
-  .field{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:0}
-  .hint{font-size:12.5px;color:#6d747c;margin-top:6px}
-  .spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:r .7s linear infinite;vertical-align:-3px}
+  .hitem .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:14.5px}
+  .hitem .t small{color:var(--muted);font-size:12.5px}
+  .hitem .round{box-shadow:none;height:38px;min-width:38px}
+  .empty{text-align:center;color:var(--muted);padding:26px 10px;border:2px dashed var(--line);border-radius:20px}
+  .empty span{font-size:30px;display:block}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
+
+  /* dialog */
+  dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:26px;padding:24px;width:min(460px,92vw);box-shadow:var(--shadow)}
+  dialog::backdrop{background:rgba(20,15,35,.45);backdrop-filter:blur(3px)}
+  dialog h3{margin:0 0 6px;font-size:21px}
+  label{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
+  .field{width:100%;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:11px 13px;outline:0}
+  .field:focus{border-color:var(--primary)}
+  .hint{font-size:13px;color:var(--muted);margin-top:6px}
+
+  .spin{width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:r .7s linear infinite;vertical-align:-4px}
   @keyframes r{to{transform:rotate(360deg)}}
-  @media (max-width:560px){.media{grid-template-columns:1fr}.bar{flex-wrap:wrap}.bar input{flex-basis:100%}.bar .btn{flex:1}}
+  .confetti{position:fixed;top:40%;left:50%;width:10px;height:14px;border-radius:3px;pointer-events:none;z-index:99;animation:burst 1.4s cubic-bezier(.2,.7,.4,1) forwards}
+  @keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+  @media (max-width:560px){
+    .media{grid-template-columns:1fr}
+    .grab form{flex-wrap:wrap}
+    .field-wrap{flex-basis:100%}
+    .grab form .btn{flex:1}
+    .round .lbl{display:none}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><i><svg width="18" height="18" viewBox="0 0 64 64"><path d="M32 10v30m0 0-11-11m11 11 11-11M16 52h32" stroke="#111" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Grabbr</div>
-    <button class="icon-btn" id="settingsBtn">⚙ Settings</button>
+    <div class="logo"><i><svg width="22" height="22" viewBox="0 0 64 64"><path d="M32 10v30m0 0-11-11m11 11 11-11M16 52h32" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary-ink)"/></svg></i>Grabbr</div>
+    <div class="tools">
+      <button class="round" id="themeBtn" title="Change theme" aria-label="Change theme"><span class="ico" id="themeIco">🌗</span><span class="lbl" id="themeLbl">Auto</span></button>
+      <button class="round" id="settingsBtn" title="Settings" aria-label="Settings"><span class="ico">⚙️</span></button>
+    </div>
   </header>
 
-  <h1>Paste a link.<br><em>Keep the video.</em></h1>
-  <p class="sub">Save videos in up to 4K, or just the audio as MP3.</p>
+  <span class="hello">👋 Hey there!</span>
+  <h1>Save any video<br>in <span class="hl">three taps.</span></h1>
+  <p class="sub">Paste a link from your favourite app. Grab it in HD, or just the sound as an MP3.</p>
 
-  <div class="platforms" id="chips">
-    <span class="chip" data-p="youtube">YouTube</span>
-    <span class="chip" data-p="tiktok">TikTok</span>
-    <span class="chip" data-p="instagram">Instagram</span>
-    <span class="chip" data-p="x">X / Twitter</span>
-    <span class="chip" data-p="facebook">Facebook</span>
-    <span class="chip" data-p="snapchat">Snapchat</span>
-    <span class="chip" data-p="other">+ 1000 more</span>
+  <div class="steps">
+    <div class="step on" data-s="1"><b>1</b>Paste a link</div>
+    <div class="step" data-s="2"><b>2</b>Pick a quality</div>
+    <div class="step" data-s="3"><b>3</b>Save it</div>
   </div>
 
-  <form class="bar" id="form">
-    <input id="url" type="url" placeholder="https://…" autocomplete="off" spellcheck="false" required>
-    <button type="button" class="btn ghost" id="pasteBtn">Paste</button>
-    <button type="submit" class="btn primary" id="fetchBtn">Get video</button>
-  </form>
+  <div class="grab">
+    <form id="form">
+      <div class="field-wrap"><span class="link-ico">🔗</span>
+        <input id="url" type="url" placeholder="Paste a video link here…" autocomplete="off" spellcheck="false" required></div>
+      <button type="button" class="btn soft" id="pasteBtn">📋 Paste</button>
+      <button type="submit" class="btn main" id="fetchBtn">Grab it ✨</button>
+    </form>
+  </div>
+  <div class="works" id="chips">Works with
+    <span class="chip" data-p="youtube"><i style="background:#FF3B30"></i>YouTube</span>
+    <span class="chip" data-p="tiktok"><i style="background:#25F4EE"></i>TikTok</span>
+    <span class="chip" data-p="instagram"><i style="background:#E1306C"></i>Instagram</span>
+    <span class="chip" data-p="x"><i style="background:var(--text)"></i>X</span>
+    <span class="chip" data-p="facebook"><i style="background:#1877F2"></i>Facebook</span>
+    <span class="chip" data-p="snapchat"><i style="background:#FFD400"></i>Snapchat</span>
+    <span class="chip" data-p="other"><i style="background:var(--accent)"></i>and lots more</span>
+  </div>
   <div class="err" id="err"></div>
 
   <div class="card" id="card">
@@ -125,37 +261,47 @@
         <span class="tag" id="ptag"></span>
       </div>
     </div>
-    <div class="tabs">
-      <button class="tab on" data-kind="video">🎬 Video (MP4)</button>
-      <button class="tab" data-kind="audio">🎵 Audio only</button>
+    <div class="pick">
+      <div class="switch tabs">
+        <button class="tab on" data-kind="video">🎬 Video</button>
+        <button class="tab" data-kind="audio">🎧 Audio only</button>
+      </div>
     </div>
     <div class="opts" id="opts"></div>
-    <div class="go"><button class="btn primary" id="dlBtn">Download</button></div>
+    <div class="go"><button class="btn main" id="dlBtn">⬇️ Download</button></div>
+
     <div class="progress" id="progress">
+      <span class="big">🚀</span>
+      <div id="pstatus">Getting ready…</div>
       <div class="track"><div class="fill" id="fill"></div></div>
-      <div class="pinfo"><span id="pstatus">Starting…</span><span id="pmeta"></span></div>
+      <div class="pinfo" id="pmeta"></div>
     </div>
+
     <div class="done" id="done">
-      <div class="ok">✓ <div><span id="doneName"></span><small id="doneNote"></small></div></div>
+      <span class="yay">🎉</span>
+      <h3>Got it!</h3>
+      <div class="ok"><span id="doneName"></span><small id="doneNote"></small></div>
       <div class="row">
-        <button class="btn ghost" id="openFolder">Open folder</button>
-        <button class="btn ghost" id="saveCopy">Save a copy…</button>
-        <button class="btn ghost" id="another">Download another</button>
+        <button class="btn soft" id="openFolder">📂 Open folder</button>
+        <button class="btn soft" id="saveCopy">💾 Save a copy</button>
+        <button class="btn main" id="another">➕ Grab another</button>
       </div>
     </div>
   </div>
 
   <section class="hist">
-    <div class="hhead"><h3>Recent downloads</h3><button class="link" id="clearHist">Clear list</button></div>
+    <div class="hhead"><h3>🕘 Your recent grabs</h3><button class="link" id="clearHist">Clear</button></div>
     <div id="hist"></div>
   </section>
+
+  <footer>Made with 💜 · Only save videos you have the right to keep.</footer>
 </div>
 
 <dialog id="settings">
-  <h3>Settings</h3>
-  <label for="saveDir">Save downloads to</label>
+  <h3>⚙️ Settings</h3>
+  <label for="saveDir">📁 Save my downloads to</label>
   <input class="field" id="saveDir">
-  <label for="cookies">Use my login from (for private or login-only posts)</label>
+  <label for="cookies">🔑 Use my login from</label>
   <select class="field" id="cookies">
     <option value="">Don't use a login</option>
     <option value="chrome">Chrome</option>
@@ -165,16 +311,16 @@
     <option value="opera">Opera</option>
     <option value="safari">Safari</option>
   </select>
-  <div class="hint">Instagram, Facebook and some X posts sometimes need this. Grabbr reads that browser's login cookies on your computer, and they never leave it. On Windows, fully close Chrome/Edge first, or use Firefox.</div>
-  <label>Download engine</label>
+  <div class="hint">Helps with private or login-only posts (common on Instagram and Facebook). Your login stays on this computer. On Windows, close Chrome/Edge first, or pick Firefox.</div>
+  <label>🛠️ Download engine</label>
   <div class="row" style="align-items:center">
-    <span id="engine" style="color:var(--muted);font-size:13px;flex:2"></span>
-    <button class="btn ghost" id="updateBtn" style="flex:1">Update</button>
+    <span id="engine" style="color:var(--muted);font-size:13.5px;flex:2"></span>
+    <button class="btn soft" id="updateBtn" style="flex:1">Update</button>
   </div>
-  <div class="hint">If a site stops working, click Update. Sites change often and updates fix them.</div>
-  <div class="row" style="margin-top:20px">
-    <button class="btn ghost" id="closeSettings">Cancel</button>
-    <button class="btn primary" id="saveSettings">Save</button>
+  <div class="hint">If a site stops working, tap Update. Sites change often and updates fix them.</div>
+  <div class="row" style="margin-top:22px">
+    <button class="btn soft" id="closeSettings">Cancel</button>
+    <button class="btn main" id="saveSettings">Save</button>
   </div>
 </dialog>
 
@@ -183,20 +329,45 @@ const $ = s => document.querySelector(s);
 const isLocal = ['localhost','127.0.0.1'].includes(location.hostname);
 let info = null, kind = 'video', choice = null, poll = null, lastFile = null, lastJob = null, mode = {hosted: false};
 
+/* ---------- theme: auto → light → dark ---------- */
+const themes = {auto: ['🌗','Auto'], light: ['☀️','Light'], dark: ['🌙','Dark']};
+let theme = document.documentElement.dataset.theme || 'auto';
+function applyTheme(t){
+  theme = t;
+  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  try { t === 'auto' ? localStorage.removeItem('grabbr-theme') : localStorage.setItem('grabbr-theme', t); } catch(e){}
+  $('#themeIco').textContent = themes[t][0]; $('#themeLbl').textContent = themes[t][1];
+}
+$('#themeBtn').onclick = () => applyTheme({auto:'light', light:'dark', dark:'auto'}[theme]);
+applyTheme(theme);
+
+/* ---------- helpers ---------- */
 const api = async (path, body, method) => {
   const r = await fetch(path, {method: method || (body ? 'POST' : 'GET'),
     headers: {'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
-  const j = await r.json().catch(() => ({error: 'Something went wrong talking to Grabbr. Is it still running?'}));
+  const j = await r.json().catch(() => ({error: "Hmm, Grabbr isn't answering. Is it still running?"}));
   if (r.status === 401) { location.href = '/login'; throw new Error('Please log in.'); }
-  if (!r.ok || j.error) throw new Error(j.error || 'Request failed');
+  if (!r.ok || j.error) throw new Error(j.error || 'Something went wrong.');
   return j;
 };
-
-const fmtBytes = b => !b ? '' : b > 1e9 ? (b/1e9).toFixed(2)+' GB' : b > 1e7 ? Math.round(b/1e6)+' MB' : b > 1e6 ? (b/1e6).toFixed(1)+' MB' : (b/1e3).toFixed(0)+' KB';
+const fmtBytes = b => !b ? '' : b > 1e9 ? (b/1e9).toFixed(2)+' GB' : b > 1e7 ? Math.round(b/1e6)+' MB' : b > 1e6 ? (b/1e6).toFixed(1)+' MB' : Math.max(1,Math.round(b/1e3))+' KB';
 const fmtDur = s => { if (!s) return ''; s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
   return (h ? h+':'+String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
-const qLabel = h => h >= 2160 ? ['4K','2160p'] : h >= 1440 ? ['2K','1440p'] : [h+'p', h >= 1080 ? 'Full HD' : h >= 720 ? 'HD' : 'SD'];
-const pName = {youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram',x:'X / Twitter',facebook:'Facebook',snapchat:'Snapchat',other:'Web'};
+const fmtEta = s => s == null ? '' : s < 60 ? `about ${Math.max(1,s)}s left` : `about ${Math.ceil(s/60)} min left`;
+const platforms = {youtube:['YouTube','#FF3B30'], tiktok:['TikTok','#25F4EE'], instagram:['Instagram','#E1306C'], x:['X','var(--text)'],
+  facebook:['Facebook','#1877F2'], snapchat:['Snapchat','#FFD400'], other:['Web','var(--accent)']};
+function qInfo(h){
+  if (h >= 2160) return ['🌟','4K','Ultra sharp, big file'];
+  if (h >= 1440) return ['💎','2K','Super sharp'];
+  if (h >= 1080) return ['📺','1080p','Full HD, great on TV'];
+  if (h >= 720)  return ['📱','720p','HD, perfect for phones'];
+  if (h >= 480)  return ['🍃','480p','Data saver'];
+  return ['🪶', h+'p', 'Tiny file, saves the most data'];
+}
+function setStep(n){
+  document.querySelectorAll('.step').forEach(s => { const i = +s.dataset.s;
+    s.classList.toggle('on', i === n); s.classList.toggle('did', i < n); });
+}
 
 function detect(u){
   u = u.toLowerCase();
@@ -211,39 +382,42 @@ function detect(u){
 function lightChip(){ const p = detect($('#url').value);
   document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.p === p)); }
 $('#url').addEventListener('input', lightChip);
-
 function showErr(m){ const e = $('#err'); e.textContent = m; e.style.display = m ? 'block' : 'none'; }
 
+/* ---------- step 1: paste & fetch ---------- */
 $('#pasteBtn').onclick = async () => {
-  try { const t = await navigator.clipboard.readText(); $('#url').value = t.trim(); lightChip();
-        if (detect(t)) $('#form').requestSubmit(); }
-  catch { $('#url').focus(); showErr('Your browser blocked pasting. Press Ctrl+V (or long-press → Paste) in the box instead.'); }
+  try { const t = (await navigator.clipboard.readText()).trim(); $('#url').value = t; lightChip();
+        if (detect(t)) $('#form').requestSubmit(); else if (t) showErr("That doesn't look like a link. Copy the link from the app's Share button and try again."); }
+  catch { $('#url').focus(); showErr('Your browser blocked pasting. Press Ctrl+V, or long-press the box and tap Paste.'); }
 };
 
 $('#form').onsubmit = async e => {
   e.preventDefault(); showErr('');
   const url = $('#url').value.trim(); if (!url) return;
-  const b = $('#fetchBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  const b = $('#fetchBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Looking…';
   $('#card').style.display = 'none';
   try { info = await api('/api/info', {url}); info.url = url; renderInfo(); }
-  catch (err) { showErr(err.message); }
-  finally { b.disabled = false; b.textContent = 'Get video'; }
+  catch (err) { showErr(err.message); setStep(1); }
+  finally { b.disabled = false; b.textContent = 'Grab it ✨'; }
 };
 
 function renderInfo(){
   $('#title').textContent = info.title;
-  $('#who').textContent = info.uploader;
-  $('#ptag').textContent = pName[info.platform] || info.extractor;
-  const th = $('#thumb'); th.innerHTML = '';
+  $('#who').textContent = info.uploader ? 'by ' + info.uploader : '';
+  const [pn, pc] = platforms[info.platform] || [info.extractor, 'var(--accent)'];
+  $('#ptag').innerHTML = `<i style="background:${pc}"></i>`; $('#ptag').append(pn);
+  const th = $('#thumb'); th.innerHTML = '🎞️';
   if (info.thumbnail){ const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = info.thumbnail; i.onerror = () => i.remove(); th.append(i); }
   if (info.duration){ const d = document.createElement('span'); d.className = 'dur'; d.textContent = fmtDur(info.duration); th.append(d); }
   kind = info.has_video ? 'video' : 'audio';
   document.querySelector('.tab[data-kind=video]').style.display = info.has_video ? '' : 'none';
-  setTab(kind);
-  resetJobUI();
+  setTab(kind); resetJobUI();
   $('#card').style.display = 'block';
+  setStep(2);
+  setTimeout(() => $('#card').scrollIntoView({behavior: 'smooth', block: 'start'}), 50);
 }
 
+/* ---------- step 2: pick ---------- */
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.kind));
 function setTab(k){
   kind = k;
@@ -251,35 +425,38 @@ function setTab(k){
   const box = $('#opts'); box.innerHTML = '';
   let list;
   if (k === 'video'){
-    list = (info.heights.length ? info.heights : []).map(h => { const [a, b] = qLabel(h); const sz = fmtBytes(info.sizes[h]);
-      return {q: String(h), name: a, sub: sz ? b+' · ~'+sz : b, hd: h >= 1080}; });
-    list.unshift({q: 'best', name: 'Best', sub: 'Highest available'});
+    list = info.heights.map(h => { const [e, n, d] = qInfo(h); const sz = fmtBytes(info.sizes[h]);
+      return {q: String(h), e, name: n, sub: d, size: sz ? '~' + sz : ''}; });
+    list.unshift({q: 'best', e: '🏆', name: 'Best', sub: 'Highest quality available'});
   } else {
-    list = [{q:'320', name:'MP3 320', sub:'Best quality'}, {q:'192', name:'MP3 192', sub:'Standard'},
-            {q:'128', name:'MP3 128', sub:'Smaller file'}, {q:'m4a', name:'M4A', sub:'Original, no re-encode'}];
+    list = [{q:'320', e:'🎶', name:'MP3 320', sub:'Best sound'}, {q:'192', e:'🎵', name:'MP3 192', sub:'Everyday listening'},
+            {q:'128', e:'🍃', name:'MP3 128', sub:'Small file'}, {q:'m4a', e:'🎙️', name:'M4A', sub:'Original sound, untouched'}];
   }
-  list.forEach((o, i) => {
+  list.forEach(o => {
     const el = document.createElement('button'); el.className = 'opt'; el.dataset.q = o.q;
-    el.innerHTML = `<b>${o.name}${o.hd ? '<span class="hd">HD</span>' : ''}</b><small>${o.sub}</small>`;
-    el.onclick = () => { choice = o.q; box.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === el)); };
+    el.innerHTML = `<span class="e">${o.e}</span><b>${o.name}</b><small>${o.sub}</small>${o.size ? `<small class="sz">${o.size}</small>` : ''}`;
+    el.onclick = () => { choice = o.q; box.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === el));
+      $('#dlBtn').textContent = `⬇️ Download ${o.name}`; };
     box.append(el);
   });
-  // default: 1080p (or the best below it) for video, MP3 320 for audio — 4K files are huge
+  // default: 1080p (or the best below it) for video, MP3 320 for audio. 4K files are huge.
   const btns = [...box.querySelectorAll('.opt')];
   const pick = k === 'video' ? (btns.find(b => +b.dataset.q && +b.dataset.q <= 1080) || btns[0]) : btns[0];
   pick.click();
 }
 
 function resetJobUI(){ $('#progress').style.display = 'none'; $('#done').style.display = 'none';
-  $('#dlBtn').parentElement.style.display = ''; $('#opts').style.display = ''; $('.tabs').style.display = ''; }
+  $('.go').style.display = ''; $('#opts').style.display = ''; $('.pick').style.display = ''; }
 
+/* ---------- step 3: download ---------- */
 $('#dlBtn').onclick = async () => {
   showErr('');
   try {
     const {job_id} = await api('/api/download', {url: info.url, kind, quality: choice, title: info.title});
-    $('#dlBtn').parentElement.style.display = 'none'; $('#opts').style.display = 'none'; $('.tabs').style.display = 'none';
+    $('.go').style.display = 'none'; $('#opts').style.display = 'none'; $('.pick').style.display = 'none';
     $('#progress').style.display = 'block'; $('#fill').style.width = '0'; $('#fill').classList.remove('pulse');
-    $('#pstatus').textContent = 'Starting…'; $('#pmeta').textContent = '';
+    $('#pstatus').textContent = 'Getting ready…'; $('#pmeta').textContent = '';
+    setStep(3);
     clearInterval(poll); poll = setInterval(() => track(job_id), 600);
   } catch (err) { showErr(err.message); }
 };
@@ -288,22 +465,38 @@ async function track(id){
   let j; try { j = await api('/api/progress/' + id); } catch { return; }
   const fill = $('#fill');
   if (j.status === 'queued'){
-    fill.classList.add('pulse'); $('#pstatus').textContent = 'Waiting for a free slot…'; $('#pmeta').textContent = '';
+    fill.classList.add('pulse'); $('#pstatus').textContent = 'In the queue, almost your turn…'; $('#pmeta').textContent = '';
   } else if (j.status === 'downloading'){
     fill.classList.remove('pulse'); fill.style.width = j.percent + '%';
-    const part = kind === 'video' && j.part >= 1 ? ' (audio track)' : '';
-    $('#pstatus').textContent = `Downloading${part}… ${j.percent}%`;
-    $('#pmeta').textContent = [j.speed ? fmtBytes(j.speed)+'/s' : '', j.eta != null ? j.eta+'s left' : ''].filter(Boolean).join(' · ');
+    const what = kind === 'video' && j.part >= 1 ? 'Grabbing the sound' : 'Grabbing your ' + (kind === 'audio' ? 'audio' : 'video');
+    $('#pstatus').textContent = `${what}… ${Math.round(j.percent)}%`;
+    $('#pmeta').textContent = [j.speed ? fmtBytes(j.speed)+'/s' : '', fmtEta(j.eta)].filter(Boolean).join(' · ');
   } else if (j.status === 'processing'){
-    fill.classList.add('pulse'); $('#pstatus').textContent = kind === 'audio' ? 'Converting to audio…' : 'Finishing up…'; $('#pmeta').textContent = '';
+    fill.classList.add('pulse');
+    $('#pstatus').textContent = kind === 'audio' ? 'Turning it into an MP3… 🎧' : 'Stitching picture and sound together… 🧵';
+    $('#pmeta').textContent = 'Nearly there!';
   } else if (j.status === 'done'){
     clearInterval(poll); $('#progress').style.display = 'none'; $('#done').style.display = 'block';
     $('#doneName').textContent = `${j.filename} (${fmtBytes(j.size)})`; lastFile = j.file; lastJob = j.id;
-    if (mode.hosted) { $('#doneNote').textContent = `Your download is starting. If it doesn't, tap "Save file". The link expires in ${mode.keep_minutes} min.`; saveCopy(); }
-    else if (!isLocal) saveCopy();
-    loadHist();
+    $('#doneNote').textContent = mode.hosted ? `Your download is starting. If it doesn't, tap "Save file". This link expires in ${mode.keep_minutes} min.`
+      : isLocal ? 'Saved in your Grabbr folder.' : 'Your download is starting.';
+    if (mode.hosted || !isLocal) saveCopy();
+    confetti(); setStep(4); loadHist();
   } else if (j.status === 'error'){
-    clearInterval(poll); resetJobUI(); showErr(j.error);
+    clearInterval(poll); resetJobUI(); setStep(2); showErr(j.error);
+  }
+}
+
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['var(--primary)','var(--accent)','#FFD400','#25D0A0','#E1306C'];
+  for (let i = 0; i < 36; i++){
+    const c = document.createElement('i'); c.className = 'confetti';
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 240;
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty('--x', Math.cos(a) * d + 'px'); c.style.setProperty('--y', Math.sin(a) * d - 80 + 'px');
+    c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    document.body.append(c); setTimeout(() => c.remove(), 1500);
   }
 }
 
@@ -311,31 +504,35 @@ const saveCopy = (f = lastFile) => { const a = document.createElement('a');
   a.href = mode.hosted ? '/api/get/' + lastJob : '/api/file?path=' + encodeURIComponent(f); a.click(); };
 $('#saveCopy').onclick = () => saveCopy();
 $('#openFolder').onclick = () => api('/api/open-folder', {}).catch(e => showErr(e.message));
-$('#another').onclick = () => { $('#card').style.display = 'none'; $('#url').value = ''; lightChip(); $('#url').focus(); };
+$('#another').onclick = () => { $('#card').style.display = 'none'; $('#url').value = ''; lightChip(); setStep(1);
+  window.scrollTo({top: 0, behavior: 'smooth'}); $('#url').focus(); };
 if (!isLocal) $('#openFolder').style.display = 'none';
 
+/* ---------- history ---------- */
 async function loadHist(){
   const h = await api('/api/history').catch(() => []);
   const box = $('#hist'); box.innerHTML = '';
-  if (!h.length){ box.innerHTML = '<div class="empty">Nothing yet. Your downloads will show up here.</div>'; return; }
+  if (!h.length){ box.innerHTML = '<div class="empty"><span>🍿</span>Nothing here yet. Your grabs will show up here.</div>'; return; }
   h.slice(0, 30).forEach(x => {
     const el = document.createElement('div'); el.className = 'hitem';
-    const q = x.kind === 'audio' ? (x.quality === 'm4a' ? 'M4A' : 'MP3 ' + x.quality) : (x.quality === 'best' ? 'Best' : qLabel(+x.quality)[0]);
-    el.innerHTML = `${x.thumbnail ? `<img referrerpolicy="no-referrer" src="${x.thumbnail}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph'}))">` : '<div class="ph"></div>'}
-      <div class="t"><div></div><small>${pName[x.platform] || ''} · ${q} · ${fmtBytes(x.size)}${x.exists ? '' : ' · file moved or deleted'}</small></div>`;
+    const q = x.kind === 'audio' ? (x.quality === 'm4a' ? 'M4A' : 'MP3 ' + x.quality) : (x.quality === 'best' ? 'Best' : qInfo(+x.quality)[1]);
+    const icon = x.kind === 'audio' ? '🎧' : '🎬';
+    el.innerHTML = `${x.thumbnail ? `<img referrerpolicy="no-referrer" src="${x.thumbnail}" alt="">` : `<div class="ph">${icon}</div>`}
+      <div class="t"><div></div><small>${(platforms[x.platform] || ['Web'])[0]} · ${q} · ${fmtBytes(x.size)}${x.exists ? '' : ' · file moved'}</small></div>`;
+    const img = el.querySelector('img'); if (img) img.onerror = () => { const p = document.createElement('div'); p.className = 'ph'; p.textContent = icon; img.replaceWith(p); };
     el.querySelector('.t div').textContent = x.title;
-    if (x.exists){ const b = document.createElement('button'); b.className = 'icon-btn'; b.textContent = '↓'; b.title = 'Save a copy'; b.onclick = () => saveCopy(x.file); el.append(b); }
+    if (x.exists){ const b = document.createElement('button'); b.className = 'round'; b.textContent = '💾'; b.title = 'Save a copy'; b.onclick = () => saveCopy(x.file); el.append(b); }
     box.append(el);
   });
 }
 $('#clearHist').onclick = async () => { await api('/api/history', null, 'DELETE'); loadHist(); };
 
-// settings
+/* ---------- settings ---------- */
 const dlg = $('#settings');
 $('#settingsBtn').onclick = async () => {
   const s = await api('/api/settings');
   $('#saveDir').value = s.save_dir; $('#cookies').value = s.cookies_browser || '';
-  $('#engine').textContent = 'yt-dlp ' + s.engine_version + (s.ffmpeg ? '' : ' · ⚠ ffmpeg missing');
+  $('#engine').textContent = 'yt-dlp ' + s.engine_version + (s.ffmpeg ? '' : ' · ⚠️ ffmpeg missing');
   dlg.showModal();
 };
 $('#closeSettings').onclick = () => dlg.close();
@@ -347,12 +544,13 @@ $('#updateBtn').onclick = async () => {
   finally { b.disabled = false; b.textContent = 'Update'; }
 };
 
+/* ---------- start ---------- */
 (async () => {
   try { mode = await api('/api/settings'); } catch {}
   if (mode.hosted) {
     ['#settingsBtn', '#openFolder', 'section.hist'].forEach(q => $(q).style.display = 'none');
-    $('#saveCopy').textContent = 'Save file';
-    if (mode.max_height) $('.sub').textContent = `Save videos in up to ${mode.max_height}p, or just the audio as MP3.`;
+    $('#saveCopy').textContent = '💾 Save file';
+    if (mode.max_height) $('.sub').textContent = `Paste a link from your favourite app. Grab it in up to ${mode.max_height}p, or just the sound as an MP3.`;
   } else loadHist();
 })();
 $('#url').focus();

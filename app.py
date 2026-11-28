@@ -170,13 +170,24 @@ def gate():
 
 
 LOGIN_HTML = """<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Grabbr</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e0f11;color:#eef0f2;
-font:15px system-ui,sans-serif}form{background:#16181b;border:1px solid #2a2e33;border-radius:18px;padding:28px;width:min(340px,88vw)}
-h1{margin:0 0 6px;font-size:22px}p{color:#8b929a;margin:0 0 18px}input,button{width:100%;box-sizing:border-box;font:inherit;
-border-radius:10px;padding:12px}input{background:#1d2024;border:1px solid #2a2e33;color:inherit;margin-bottom:10px}
-button{background:#d4ff3f;border:0;font-weight:700;cursor:pointer}.e{color:#ff8a8a;margin-bottom:10px}</style></head>
-<body><form method=post><h1>Grabbr</h1><p>Enter the password to continue.</p>%ERR%
-<input type=password name=password autofocus placeholder=Password><button>Continue</button></form></body></html>"""
+<title>Grabbr</title><meta name=color-scheme content="light dark"><style>
+:root{--bg:#FFF8F1;--card:#fff;--soft:#F7F1EA;--line:#EDE3D7;--text:#2A2238;--muted:#7A7088;--p:#6C4DF6;--pi:#fff;--ps:#EEE9FF;--b1:#FFD9C2;--b2:#E4DCFF}
+@media(prefers-color-scheme:dark){:root{--bg:#15121D;--card:#1F1B2A;--soft:#2A2538;--line:#352F48;--text:#F4F1FA;--muted:#A79FB8;--p:#9C88FF;--pi:#17132A;--ps:#2E2752;--b1:#3A2340;--b2:#26215A}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);
+font:16px ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;overflow:hidden}
+body:before,body:after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.7}
+body:before{width:400px;height:400px;background:var(--b1);top:-120px;right:-120px}
+body:after{width:380px;height:380px;background:var(--b2);bottom:-150px;left:-130px}
+form{box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:30px;width:min(360px,88vw);
+box-shadow:0 10px 30px -12px rgba(60,35,120,.25);text-align:center}
+.l{width:56px;height:56px;border-radius:18px;background:var(--p);display:grid;place-items:center;margin:0 auto 14px;transform:rotate(-6deg);font-size:26px}
+h1{margin:0 0 4px;font-size:24px}p{color:var(--muted);margin:0 0 20px}
+input,button{width:100%;box-sizing:border-box;font:inherit;border-radius:16px;padding:14px}
+input{background:var(--soft);border:2px solid transparent;color:inherit;margin-bottom:10px;outline:0}input:focus{border-color:var(--p)}
+button{background:var(--p);color:var(--pi);border:0;font-weight:800;cursor:pointer}
+.e{background:#FDECEC;color:#B4232A;border-radius:12px;padding:8px;margin-bottom:10px;font-size:14px}</style></head>
+<body><form method=post><div class=l>&#128075;</div><h1>Welcome to Grabbr</h1><p>Enter the password to start grabbing.</p>%ERR%
+<input type=password name=password autofocus placeholder="Password"><button>Let me in &#10024;</button></form></body></html>"""
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -189,7 +200,7 @@ def login():
             r.set_cookie("grabbr_auth", _token(), max_age=60 * 60 * 24 * 90, httponly=True, samesite="Lax",
                          secure=request.is_secure or request.headers.get("X-Forwarded-Proto") == "https")
             return r
-        return LOGIN_HTML.replace("%ERR%", '<div class="e">Wrong password.</div>'), 401
+        return LOGIN_HTML.replace("%ERR%", '<div class="e">Oops, that password didn&#39;t work. Try again?</div>'), 401
     return LOGIN_HTML.replace("%ERR%", "")
 
 
