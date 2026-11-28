@@ -171,23 +171,31 @@ def gate():
 
 LOGIN_HTML = """<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Grabbr</title><meta name=color-scheme content="light dark"><style>
-:root{--bg:#FFF8F1;--card:#fff;--soft:#F7F1EA;--line:#EDE3D7;--text:#2A2238;--muted:#7A7088;--p:#6C4DF6;--pi:#fff;--ps:#EEE9FF;--b1:#FFD9C2;--b2:#E4DCFF}
-@media(prefers-color-scheme:dark){:root{--bg:#15121D;--card:#1F1B2A;--soft:#2A2538;--line:#352F48;--text:#F4F1FA;--muted:#A79FB8;--p:#9C88FF;--pi:#17132A;--ps:#2E2752;--b1:#3A2340;--b2:#26215A}}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);
-font:16px ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;overflow:hidden}
-body:before,body:after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.7}
-body:before{width:400px;height:400px;background:var(--b1);top:-120px;right:-120px}
-body:after{width:380px;height:380px;background:var(--b2);bottom:-150px;left:-130px}
-form{box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:30px;width:min(360px,88vw);
-box-shadow:0 10px 30px -12px rgba(60,35,120,.25);text-align:center}
-.l{width:56px;height:56px;border-radius:18px;background:var(--p);display:grid;place-items:center;margin:0 auto 14px;transform:rotate(-6deg);font-size:26px}
-h1{margin:0 0 4px;font-size:24px}p{color:var(--muted);margin:0 0 20px}
-input,button{width:100%;box-sizing:border-box;font:inherit;border-radius:16px;padding:14px}
-input{background:var(--soft);border:2px solid transparent;color:inherit;margin-bottom:10px;outline:0}input:focus{border-color:var(--p)}
-button{background:var(--p);color:var(--pi);border:0;font-weight:800;cursor:pointer}
-.e{background:#FDECEC;color:#B4232A;border-radius:12px;padding:8px;margin-bottom:10px;font-size:14px}</style></head>
-<body><form method=post><div class=l>&#128075;</div><h1>Welcome to Grabbr</h1><p>Enter the password to start grabbing.</p>%ERR%
-<input type=password name=password autofocus placeholder="Password"><button>Let me in &#10024;</button></form></body></html>"""
+:root{--bg:#F5F5F7;--grid:rgba(0,0,0,.055);--halo:rgba(10,114,255,.16);--card:rgba(255,255,255,.75);--fill:rgba(0,0,0,.04);
+--border:rgba(0,0,0,.08);--hl:rgba(255,255,255,.95);--text:#1D1D1F;--muted:#6E6E73;--faint:#AEAEB2;--a:10,114,255;--sh:0 20px 50px -20px rgba(0,0,0,.18)}
+@media(prefers-color-scheme:dark){:root{--bg:#050507;--grid:rgba(255,255,255,.05);--halo:rgba(40,110,255,.24);--card:rgba(24,24,28,.62);
+--fill:rgba(255,255,255,.055);--border:rgba(255,255,255,.085);--hl:rgba(255,255,255,.07);--text:#F5F5F7;--muted:#8E8E93;--faint:#48484A;--a:61,139,255;--sh:0 40px 90px -40px #000}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--text);
+font:15px -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Inter,sans-serif;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background-image:radial-gradient(var(--grid) 1px,transparent 1.3px);background-size:22px 22px;
+-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 20%,transparent 75%)}
+body:after{content:"";position:fixed;z-index:-1;top:10%;left:50%;width:800px;height:500px;transform:translateX(-50%);background:radial-gradient(closest-side,var(--halo),transparent)}
+form{width:min(380px,100%);padding:34px 28px 28px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:28px;
+-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);box-shadow:var(--sh),inset 0 1px 0 var(--hl)}
+.m{width:48px;height:48px;border-radius:14px;margin:0 auto 18px;display:grid;place-items:center;
+background:radial-gradient(120% 120% at 50% 130%,#fff 0%,transparent 55%),linear-gradient(135deg,#3B82FF,#CFE2FF);box-shadow:0 8px 24px -8px rgba(var(--a),.8)}
+h1{margin:0 0 6px;font-size:24px;font-weight:600;letter-spacing:-.03em}p{color:var(--muted);margin:0 0 24px}
+input,button{width:100%;font:inherit;border-radius:999px;height:50px;padding:0 20px}
+input{background:var(--fill);border:1px solid transparent;color:inherit;margin-bottom:10px;outline:0}input:focus{border-color:rgba(var(--a),.6)}
+input::placeholder{color:var(--faint)}
+button{border:1px solid rgba(255,255,255,.65);color:#0A0A0F;font-weight:600;cursor:pointer;
+background:radial-gradient(110% 130% at 50% 125%,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 48%),radial-gradient(70% 140% at 0% 50%,#2A74FF 0%,rgba(42,116,255,0) 72%),linear-gradient(90deg,#5B9BFF,#A8CBFF 55%,#E3EEFF);
+box-shadow:0 10px 30px -10px rgba(var(--a),.65),inset 0 1px 0 rgba(255,255,255,.85)}
+.e{color:#FF453A;font-size:13.5px;margin:-8px 0 14px}</style></head>
+<body><form method=post><div class=m><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke="#0A0A0F" stroke-width=2.4 stroke-linecap=round stroke-linejoin=round><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg></div>
+<h1>Welcome to Grabbr</h1><p>Enter your password to continue.</p>%ERR%
+<input type=password name=password autofocus placeholder="Password"><button>Continue</button></form></body></html>"""
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -200,7 +208,7 @@ def login():
             r.set_cookie("grabbr_auth", _token(), max_age=60 * 60 * 24 * 90, httponly=True, samesite="Lax",
                          secure=request.is_secure or request.headers.get("X-Forwarded-Proto") == "https")
             return r
-        return LOGIN_HTML.replace("%ERR%", '<div class="e">Oops, that password didn&#39;t work. Try again?</div>'), 401
+        return LOGIN_HTML.replace("%ERR%", '<div class="e">Incorrect password. Please try again.</div>'), 401
     return LOGIN_HTML.replace("%ERR%", "")
 
 

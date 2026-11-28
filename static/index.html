@@ -3,307 +3,333 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grabbr: save videos & audio</title>
+<title>Grabbr</title>
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='20' fill='%236C4DF6'/><path d='M32 15v24m0 0-9-9m9 9 9-9M20 48h24' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%233B82FF'/><stop offset='1' stop-color='%23CFE2FF'/></linearGradient></defs><rect width='64' height='64' rx='18' fill='url(%23g)'/><path d='M32 16v22m0 0-8-8m8 8 8-8M22 47h20' stroke='%230B0B0F' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <script>
-  // apply saved theme before paint (no flash)
   (function(){ var t; try { t = localStorage.getItem('grabbr-theme'); } catch(e){}
     if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; })();
 </script>
 <style>
   /* ================================================================
-     PALETTE: swap these values to re-theme the whole app.
-     Light theme first, dark theme below.
+     PALETTE: change these to re-theme everything.
      ================================================================ */
   :root{
-    --bg:#FFF8F1;          /* page background */
-    --blob1:#FFD9C2;       /* soft background shapes */
-    --blob2:#E4DCFF;
-    --card:#FFFFFF;        /* cards & panels */
-    --soft:#F7F1EA;        /* buttons, option tiles */
-    --soft-hover:#F0E8DE;
-    --line:#EDE3D7;        /* borders */
-    --text:#2A2238;
-    --muted:#7A7088;
-    --primary:#6C4DF6;     /* main brand colour */
-    --primary-hover:#5B3DE8;
-    --primary-ink:#FFFFFF; /* text on primary */
-    --primary-soft:#EEE9FF;
-    --accent:#FF8A5B;      /* fun secondary colour */
-    --ok:#17A866; --ok-soft:#E2F6EB;
-    --danger:#E0484D; --danger-soft:#FDECEC;
-    --shadow:0 10px 30px -12px rgba(60,35,120,.18), 0 2px 6px rgba(60,35,120,.06);
+    --bg:#F5F5F7;
+    --grid:rgba(0,0,0,.055);
+    --halo:rgba(10,114,255,.16);
+    --surface:rgba(255,255,255,.72);
+    --surface-solid:#FFFFFF;
+    --fill:rgba(0,0,0,.04);
+    --fill-hover:rgba(0,0,0,.07);
+    --seg:#FFFFFF;
+    --border:rgba(0,0,0,.08);
+    --border-strong:rgba(0,0,0,.16);
+    --highlight:rgba(255,255,255,.95);
+    --text:#1D1D1F;
+    --muted:#6E6E73;
+    --faint:#AEAEB2;
+    --accent:#0A72FF;
+    --accent-rgb:10,114,255;
+    --danger:#D70015;
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 20px 50px -20px rgba(0,0,0,.18);
   }
   :root[data-theme="dark"]{
-    --bg:#15121D; --blob1:#3A2340; --blob2:#26215A;
-    --card:#1F1B2A; --soft:#2A2538; --soft-hover:#332D44; --line:#352F48;
-    --text:#F4F1FA; --muted:#A79FB8;
-    --primary:#9C88FF; --primary-hover:#AE9DFF; --primary-ink:#17132A; --primary-soft:#2E2752;
-    --accent:#FF9E78;
-    --ok:#4BD997; --ok-soft:#173527; --danger:#FF7B80; --danger-soft:#3B1E24;
-    --shadow:0 10px 30px -12px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3);
+    --bg:#050507; --grid:rgba(255,255,255,.065); --halo:rgba(40,110,255,.34);
+    --surface:rgba(24,24,28,.62); --surface-solid:#111114; --fill:rgba(255,255,255,.055); --fill-hover:rgba(255,255,255,.09);
+    --seg:#2C2C30; --border:rgba(255,255,255,.085); --border-strong:rgba(255,255,255,.18); --highlight:rgba(255,255,255,.07);
+    --text:#F5F5F7; --muted:#8E8E93; --faint:#48484A;
+    --accent:#3D8BFF; --accent-rgb:61,139,255; --danger:#FF453A;
+    --shadow:0 40px 90px -40px rgba(0,0,0,.9);
   }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#15121D; --blob1:#3A2340; --blob2:#26215A;
-      --card:#1F1B2A; --soft:#2A2538; --soft-hover:#332D44; --line:#352F48;
-      --text:#F4F1FA; --muted:#A79FB8;
-      --primary:#9C88FF; --primary-hover:#AE9DFF; --primary-ink:#17132A; --primary-soft:#2E2752;
-      --accent:#FF9E78;
-      --ok:#4BD997; --ok-soft:#173527; --danger:#FF7B80; --danger-soft:#3B1E24;
-      --shadow:0 10px 30px -12px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3);
-    }
-  }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+    --bg:#050507; --grid:rgba(255,255,255,.065); --halo:rgba(40,110,255,.34);
+    --surface:rgba(24,24,28,.62); --surface-solid:#111114; --fill:rgba(255,255,255,.055); --fill-hover:rgba(255,255,255,.09);
+    --seg:#2C2C30; --border:rgba(255,255,255,.085); --border-strong:rgba(255,255,255,.18); --highlight:rgba(255,255,255,.07);
+    --text:#F5F5F7; --muted:#8E8E93; --faint:#48484A;
+    --accent:#3D8BFF; --accent-rgb:61,139,255; --danger:#FF453A;
+    --shadow:0 40px 90px -40px rgba(0,0,0,.9);
+  }}
 
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
-    font:16px/1.5 ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
-    transition:background .3s,color .3s}
-  body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(60px);opacity:.7;pointer-events:none}
-  body::before{width:420px;height:420px;background:var(--blob1);top:-140px;right:-120px}
-  body::after{width:380px;height:380px;background:var(--blob2);bottom:-160px;left:-140px}
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background-image:radial-gradient(var(--grid) 1px,transparent 1.3px);background-size:22px 22px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 80%)}
+  body::after{content:"";position:fixed;z-index:-1;pointer-events:none;top:-320px;left:50%;width:1000px;height:640px;transform:translateX(-50%);
+    background:radial-gradient(closest-side,var(--halo),transparent);filter:blur(10px)}
   button,input,select{font:inherit;color:inherit}
-  button{cursor:pointer}
-  :focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-  .wrap{max-width:720px;margin:0 auto;padding:22px 18px 50px}
+  button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .wrap{max-width:680px;margin:0 auto;padding:22px 20px 56px}
+
+  /* glass */
+  .glass{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:28px;
+    -webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);
+    box-shadow:var(--shadow),inset 0 1px 0 var(--highlight)}
+
+  /* buttons */
+  .pill{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 24px;border-radius:999px;
+    font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap;border:1px solid var(--border);transition:transform .2s,filter .2s,background .2s,box-shadow .3s}
+  .pill:active{transform:scale(.98)}
+  .pill:disabled{opacity:.5;cursor:not-allowed}
+  .primary{color:#0A0A0F;border-color:rgba(255,255,255,.65);
+    background:
+      radial-gradient(110% 130% at 50% 125%,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 48%),
+      radial-gradient(70% 140% at 0% 50%,#2A74FF 0%,rgba(42,116,255,0) 72%),
+      linear-gradient(90deg,#5B9BFF 0%,#A8CBFF 55%,#E3EEFF 100%);
+    box-shadow:0 10px 30px -10px rgba(var(--accent-rgb),.65),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -6px 14px rgba(255,255,255,.35)}
+  :root:not([data-theme="dark"]) .primary{border-color:rgba(10,114,255,.28)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .primary{border-color:rgba(255,255,255,.65)}}
+  .primary:hover{filter:brightness(1.05) saturate(1.1);transform:translateY(-1px);box-shadow:0 14px 36px -10px rgba(var(--accent-rgb),.8),inset 0 1px 0 rgba(255,255,255,.85)}
+  .primary svg.i{stroke-width:2.2}
+  svg.i.f{fill:currentColor;stroke:none}
+  .ghost{background:var(--fill);color:var(--text)}
+  .ghost:hover{background:var(--fill-hover)}
+  .icon-btn{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--muted);
+    background:var(--surface);border:1px solid var(--border);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:color .2s,border-color .2s}
+  .icon-btn:hover{color:var(--text);border-color:var(--border-strong)}
 
   /* header */
-  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em}
-  .logo i{width:40px;height:40px;border-radius:13px;background:var(--primary);display:grid;place-items:center;
-    box-shadow:0 6px 16px -6px var(--primary);transform:rotate(-6deg);transition:transform .3s}
-  .logo:hover i{transform:rotate(6deg) scale(1.05)}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.02em}
+  .mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#0A0A0F;
+    background:radial-gradient(120% 120% at 50% 130%,#fff 0%,transparent 55%),linear-gradient(135deg,#3B82FF,#CFE2FF);
+    box-shadow:0 4px 14px -4px rgba(var(--accent-rgb),.7),inset 0 1px 0 rgba(255,255,255,.7)}
+  .mark svg.i{width:16px;height:16px;stroke-width:2.4}
   .tools{display:flex;gap:8px}
-  .round{height:42px;min-width:42px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);
-    display:flex;align-items:center;justify-content:center;gap:6px;color:var(--text);font-size:14px;font-weight:600;box-shadow:var(--shadow);transition:.2s}
-  .round:hover{transform:translateY(-1px);border-color:var(--primary)}
-  .round .ico{font-size:18px;line-height:1}
 
   /* hero */
-  .hello{display:inline-block;font-size:13px;font-weight:700;color:var(--primary);background:var(--primary-soft);
-    padding:5px 12px;border-radius:99px;margin-bottom:12px}
-  h1{font-size:clamp(30px,6.5vw,46px);line-height:1.08;letter-spacing:-.03em;margin:0 0 10px;font-weight:850}
-  h1 .hl{color:var(--primary);position:relative;white-space:nowrap}
-  h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:.22em;background:var(--accent);opacity:.35;border-radius:6px;z-index:-1}
-  .sub{color:var(--muted);margin:0 0 20px;font-size:17px}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,sans-serif;
+    font-size:clamp(38px,7.4vw,62px);line-height:1.02;letter-spacing:-.045em;font-weight:600;margin:0 0 16px}
+  h1 span{color:var(--faint)}
+  .sub{color:var(--muted);font-size:17px;margin:0 0 34px;max-width:460px;letter-spacing:-.01em}
 
   /* steps */
-  .steps{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
-  .step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--muted);
-    padding:6px 12px 6px 6px;border-radius:99px;background:var(--card);border:1px solid var(--line);transition:.3s}
-  .step b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:13px;transition:.3s}
-  .step.on{color:var(--text);border-color:var(--primary)}
-  .step.on b{background:var(--primary);color:var(--primary-ink)}
-  .step.did b{background:var(--ok);color:#fff}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .step span{display:block;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:8px;transition:color .3s}
+  .step i{display:block;height:2px;border-radius:2px;background:var(--border-strong);transition:background .4s,box-shadow .4s}
+  .step.on i{background:var(--accent);box-shadow:0 0 12px rgba(var(--accent-rgb),.9)}
+  .step.on span{color:var(--text)}
+  .step.did i{background:var(--text);opacity:.55}
+  .step.did span{color:var(--muted)}
 
   /* input */
-  .grab{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:10px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
-  .grab:focus-within{border-color:var(--primary);box-shadow:0 0 0 5px var(--primary-soft),var(--shadow)}
-  .grab form{display:flex;gap:8px;align-items:center}
-  .field-wrap{flex:1;display:flex;align-items:center;gap:8px;min-width:0;padding-left:10px}
-  .field-wrap .link-ico{font-size:20px}
-  #url{flex:1;min-width:0;border:0;outline:0;background:none;font-size:17px;padding:12px 4px}
-  #url::placeholder{color:var(--muted);opacity:.8}
-  .btn{border:0;border-radius:16px;padding:13px 20px;font-weight:800;white-space:nowrap;transition:transform .15s,background .2s,filter .2s}
-  .btn:active{transform:scale(.97)}
-  .btn.soft{background:var(--soft);color:var(--text)}
-  .btn.soft:hover{background:var(--soft-hover)}
-  .btn.main{background:var(--primary);color:var(--primary-ink);box-shadow:0 8px 18px -8px var(--primary)}
-  .btn.main:hover{background:var(--primary-hover)}
-  .btn:disabled{opacity:.55;cursor:not-allowed}
-  .works{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;font-size:13px;color:var(--muted)}
-  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;transition:.25s}
-  .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
-  .chip.on{background:var(--text);color:var(--bg);border-color:var(--text);transform:translateY(-2px) scale(1.05)}
+  .bar{border-radius:999px;padding:6px;transition:border-color .25s,box-shadow .25s}
+  .bar:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:var(--shadow),0 0 0 4px rgba(var(--accent-rgb),.12),inset 0 1px 0 var(--highlight)}
+  .bar form{display:flex;align-items:center;gap:6px}
+  .field{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding-left:16px;color:var(--muted)}
+  #url{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;padding:12px 2px;color:var(--text);letter-spacing:-.01em}
+  #url::placeholder{color:var(--faint)}
+  .paste{height:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:7px}
+  .paste:hover{color:var(--text);background:var(--fill)}
+  .bar .primary{height:46px}
+  .works{margin-top:16px;font-size:13px;color:var(--faint);text-align:center;letter-spacing:-.005em}
+  .works b{white-space:nowrap;font-weight:500;color:var(--muted);transition:color .25s}
+  .works b.on{color:var(--text)}
+  .works em{font-style:normal;margin:0 6px;opacity:.6}
 
-  /* messages */
-  .err{display:none;margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--danger-soft);color:var(--text);
-    border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);white-space:pre-wrap;animation:pop .3s}
-  .err::before{content:"😕  ";}
+  /* error */
+  .err{display:none;margin-top:16px;padding:14px 18px;border-radius:18px;border-color:rgba(255,69,58,.25);
+    color:var(--text);white-space:pre-wrap;font-size:14.5px;animation:in .35s ease-out}
+  .err .row-i{display:flex;gap:12px}
+  .err svg.i{color:var(--danger);margin-top:1px}
 
   /* result card */
-  .card{display:none;margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;animation:rise .35s ease-out}
-  @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-  @keyframes pop{from{opacity:0;transform:scale(.97)}}
-  .media{display:grid;grid-template-columns:190px 1fr;gap:16px;padding:16px;align-items:center}
-  .thumb{aspect-ratio:16/10;border-radius:16px;background:var(--soft);position:relative;overflow:hidden;display:grid;place-items:center;font-size:34px}
+  .card{display:none;margin-top:28px;overflow:hidden;animation:in .45s cubic-bezier(.2,.8,.2,1)}
+  @keyframes in{from{opacity:0;transform:translateY(12px) scale(.995)}}
+  .card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:180px;pointer-events:none;opacity:0;transition:opacity .8s;
+    background:radial-gradient(60% 100% at 50% 100%,rgba(var(--accent-rgb),.45),transparent 70%)}
+  .card::before{content:"";position:absolute;left:10%;right:10%;bottom:0;height:1px;pointer-events:none;opacity:0;transition:opacity .8s;
+    background:linear-gradient(90deg,transparent,rgba(var(--accent-rgb),1),transparent)}
+  .card.glow::after,.card.glow::before{opacity:1}
+  .media{display:flex;gap:16px;padding:18px;align-items:center}
+  .thumb{width:148px;aspect-ratio:16/10;flex:none;border-radius:16px;background:var(--fill);position:relative;overflow:hidden;display:grid;place-items:center;color:var(--faint)}
   .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:7px}
-  .meta h2{font-size:18px;margin:0 0 4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .thumb svg.i{width:26px;height:26px}
+  .dur{position:absolute;right:7px;bottom:7px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    color:#fff;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:7px;font-variant-numeric:tabular-nums}
+  .meta{min-width:0}
+  .meta .src{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .meta h2{font-size:17px;font-weight:600;letter-spacing:-.02em;margin:4px 0 2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .meta .who{color:var(--muted);font-size:14px}
-  .tag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft)}
-  .tag i{width:8px;height:8px;border-radius:50%}
-  .pick{padding:4px 16px 0}
-  .switch{display:flex;background:var(--soft);border-radius:16px;padding:4px;gap:4px}
-  .tab{flex:1;border:0;background:none;padding:11px;border-radius:12px;font-weight:800;color:var(--muted);transition:.2s}
-  .tab.on{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.08)}
-  .opts{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-  .opt{position:relative;background:var(--soft);border:2px solid transparent;border-radius:18px;padding:12px 14px;text-align:left;transition:.18s}
-  .opt:hover{background:var(--soft-hover);transform:translateY(-2px)}
-  .opt .e{font-size:22px;display:block;margin-bottom:4px}
-  .opt b{display:block;font-size:16px}
-  .opt small{color:var(--muted);font-size:12.5px;line-height:1.35;display:block}
-  .opt .sz{font-weight:700;color:var(--text);opacity:.7;margin-top:2px}
-  .opt.on{border-color:var(--primary);background:var(--primary-soft)}
-  .opt.on::after{content:"✓";position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--primary);color:var(--primary-ink);
-    display:grid;place-items:center;font-size:12px;font-weight:900}
-  .go{padding:0 16px 16px}
-  .go .btn{width:100%;padding:16px;font-size:17px;border-radius:18px}
+  .pick{padding:0 18px}
+  .seg{display:flex;background:var(--fill);border-radius:12px;padding:3px}
+  .tab{flex:1;border:0;background:none;padding:8px;border-radius:9px;font-weight:500;font-size:14px;color:var(--muted);transition:background .25s,color .25s,box-shadow .25s}
+  .tab.on{background:var(--seg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px var(--border)}
+  .opts{padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+  .opt{background:var(--fill);border:1px solid transparent;border-radius:16px;padding:13px 15px;text-align:left;transition:background .2s,border-color .2s,box-shadow .25s}
+  .opt:hover{background:var(--fill-hover)}
+  .opt .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+  .opt b{font-size:17px;font-weight:600;letter-spacing:-.02em}
+  .opt .sz{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .opt small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+  .opt.on{border-color:rgba(var(--accent-rgb),.9);
+    background:radial-gradient(120% 140% at 50% 140%,rgba(var(--accent-rgb),.28),transparent 60%),var(--fill);
+    box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12),0 8px 24px -12px rgba(var(--accent-rgb),.6)}
+  .go{padding:0 18px 18px}
+  .go .pill{width:100%;height:54px;font-size:16px}
 
   /* progress */
-  .progress{display:none;padding:6px 18px 22px;text-align:center}
-  .progress .big{font-size:38px;display:block;animation:bob 1.2s ease-in-out infinite}
-  @keyframes bob{50%{transform:translateY(-6px)}}
-  .track{height:14px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:12px}
-  .fill{height:100%;width:0;border-radius:99px;transition:width .35s;
-    background:repeating-linear-gradient(-45deg,var(--primary) 0 12px,color-mix(in srgb,var(--primary) 78%,white) 12px 24px);
-    background-size:34px 34px;animation:stripes .8s linear infinite}
-  @keyframes stripes{to{background-position:34px 0}}
-  .fill.pulse{width:100%!important;opacity:.75}
-  #pstatus{font-weight:800;font-size:17px}
-  .pinfo{font-size:13.5px;color:var(--muted);margin-top:8px;min-height:20px}
+  .progress{display:none;padding:14px 24px 34px;text-align:center;position:relative;z-index:1}
+  .pct{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,sans-serif;
+    font-size:76px;font-weight:300;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+  .pct sup{font-size:.4em;color:var(--muted);margin-left:2px;vertical-align:.95em;letter-spacing:0}
+  #pstatus{color:var(--muted);font-size:14.5px;margin-top:10px}
+  .track{height:3px;border-radius:3px;background:var(--fill-hover);margin:22px auto 0;max-width:420px;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,rgba(var(--accent-rgb),.6),var(--accent),#BFD8FF);
+    box-shadow:0 0 14px rgba(var(--accent-rgb),.9);transition:width .4s}
+  .fill.pulse{width:40%!important;animation:slide 1.3s ease-in-out infinite alternate}
+  @keyframes slide{from{transform:translateX(-30%)}to{transform:translateX(180%)}}
+  .pinfo{font-size:12.5px;color:var(--faint);margin-top:12px;min-height:18px;font-variant-numeric:tabular-nums}
 
   /* done */
-  .done{display:none;padding:8px 16px 18px;text-align:center}
-  .done .yay{font-size:46px;display:block;animation:pop .4s}
-  .done h3{margin:4px 0 2px;font-size:22px}
-  .ok{background:var(--ok-soft);border-radius:16px;padding:12px 14px;margin:12px 0;text-align:left}
-  #doneName{font-weight:700;overflow-wrap:anywhere}
-  #doneNote{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-  .row{display:flex;gap:8px;flex-wrap:wrap}
-  .row .btn{flex:1}
+  .done{display:none;padding:12px 18px 22px;text-align:center;position:relative;z-index:1}
+  .check{width:64px;height:64px;border-radius:50%;margin:4px auto 14px;display:grid;place-items:center;color:#0A0A0F;
+    background:radial-gradient(110% 110% at 50% 120%,#fff 0%,transparent 55%),linear-gradient(135deg,#3B82FF,#CFE2FF);
+    box-shadow:0 0 0 8px rgba(var(--accent-rgb),.1),0 12px 34px -8px rgba(var(--accent-rgb),.8),inset 0 1px 0 rgba(255,255,255,.8);animation:popin .5s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes popin{from{transform:scale(.6);opacity:0}}
+  .check svg.i{width:28px;height:28px;stroke-width:2.6}
+  .done h3{margin:0;font-size:22px;font-weight:600;letter-spacing:-.03em}
+  #doneName{display:block;color:var(--muted);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+  #doneNote{display:block;color:var(--faint);font-size:12.5px;margin-top:4px}
+  .actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+  .actions .pill{flex:1;height:46px;font-size:14.5px}
 
   /* history */
-  section.hist{margin-top:38px}
-  .hhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  .hhead h3{margin:0;font-size:17px}
-  .link{background:none;border:0;color:var(--muted);font-size:13.5px;font-weight:600;text-decoration:underline}
-  .hitem{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;transition:.2s}
-  .hitem:hover{transform:translateX(3px);border-color:var(--primary)}
-  .hitem img,.hitem .ph{width:62px;height:42px;border-radius:11px;object-fit:cover;background:var(--soft);flex:none;display:grid;place-items:center}
+  section.hist{margin-top:56px}
+  .hhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding:0 4px}
+  .hhead h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .link{background:none;border:0;color:var(--muted);font-size:13px}
+  .link:hover{color:var(--text)}
+  .hlist{padding:6px 14px}
+  .hitem{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .hitem:last-child{border-bottom:0}
+  .hitem img,.hitem .ph{width:56px;height:36px;border-radius:9px;object-fit:cover;background:var(--fill);flex:none;display:grid;place-items:center;color:var(--faint)}
+  .hitem .ph svg.i{width:16px;height:16px}
   .hitem .t{flex:1;min-width:0}
-  .hitem .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:14.5px}
+  .hitem .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:14.5px;letter-spacing:-.01em}
   .hitem .t small{color:var(--muted);font-size:12.5px}
-  .hitem .round{box-shadow:none;height:38px;min-width:38px}
-  .empty{text-align:center;color:var(--muted);padding:26px 10px;border:2px dashed var(--line);border-radius:20px}
-  .empty span{font-size:30px;display:block}
-  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
+  .hitem .icon-btn{width:34px;height:34px;background:transparent}
+  .empty{text-align:center;color:var(--faint);padding:30px 10px;font-size:14px}
+  footer{text-align:center;color:var(--faint);font-size:12.5px;margin-top:48px}
 
   /* dialog */
-  dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:26px;padding:24px;width:min(460px,92vw);box-shadow:var(--shadow)}
-  dialog::backdrop{background:rgba(20,15,35,.45);backdrop-filter:blur(3px)}
-  dialog h3{margin:0 0 6px;font-size:21px}
-  label{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
-  .field{width:100%;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:11px 13px;outline:0}
-  .field:focus{border-color:var(--primary)}
-  .hint{font-size:13px;color:var(--muted);margin-top:6px}
+  dialog{width:min(440px,92vw);padding:26px;color:var(--text);background:var(--surface-solid);border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow)}
+  dialog::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  dialog h3{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+  label{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+  .input{width:100%;background:var(--fill);border:1px solid transparent;border-radius:12px;padding:11px 13px;outline:0}
+  .input:focus{border-color:rgba(var(--accent-rgb),.6)}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px}
+  .dlg-row{display:flex;gap:8px;align-items:center}
+  .dlg-row .pill{height:42px;flex:1}
 
-  .spin{width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:r .7s linear infinite;vertical-align:-4px}
+  .spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:r .7s linear infinite}
   @keyframes r{to{transform:rotate(360deg)}}
-  .confetti{position:fixed;top:40%;left:50%;width:10px;height:14px;border-radius:3px;pointer-events:none;z-index:99;animation:burst 1.4s cubic-bezier(.2,.7,.4,1) forwards}
-  @keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
   @media (max-width:560px){
-    .media{grid-template-columns:1fr}
-    .grab form{flex-wrap:wrap}
-    .field-wrap{flex-basis:100%}
-    .grab form .btn{flex:1}
-    .round .lbl{display:none}
+    header{margin-bottom:44px}
+    .bar{border-radius:24px}
+    .bar form{flex-wrap:wrap}
+    .field{flex-basis:100%;padding:0 10px}
+    .paste{flex:0 0 auto}
+    .bar .primary{flex:1}
+    .media{flex-direction:column;align-items:stretch}
+    .thumb{width:100%}
+    .works em{margin:0 3px}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><i><svg width="22" height="22" viewBox="0 0 64 64"><path d="M32 10v30m0 0-11-11m11 11 11-11M16 52h32" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary-ink)"/></svg></i>Grabbr</div>
+    <div class="brand"><span class="mark"><i data-i="down"></i></span>Grabbr</div>
     <div class="tools">
-      <button class="round" id="themeBtn" title="Change theme" aria-label="Change theme"><span class="ico" id="themeIco">🌗</span><span class="lbl" id="themeLbl">Auto</span></button>
-      <button class="round" id="settingsBtn" title="Settings" aria-label="Settings"><span class="ico">⚙️</span></button>
+      <button class="icon-btn" id="themeBtn" title="Theme: Auto" aria-label="Change theme"><i data-i="auto" id="themeIco"></i></button>
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings"><i data-i="sliders"></i></button>
     </div>
   </header>
 
-  <span class="hello">👋 Hey there!</span>
-  <h1>Save any video<br>in <span class="hl">three taps.</span></h1>
-  <p class="sub">Paste a link from your favourite app. Grab it in HD, or just the sound as an MP3.</p>
+  <div class="eyebrow">Video &amp; audio downloader</div>
+  <h1>Save any video.<br><span>In seconds.</span></h1>
+  <p class="sub">Paste a link, choose a quality, and keep it. Video up to 4K, or just the audio.</p>
 
   <div class="steps">
-    <div class="step on" data-s="1"><b>1</b>Paste a link</div>
-    <div class="step" data-s="2"><b>2</b>Pick a quality</div>
-    <div class="step" data-s="3"><b>3</b>Save it</div>
+    <div class="step on" data-s="1"><i></i><span>Paste</span></div>
+    <div class="step" data-s="2"><i></i><span>Choose</span></div>
+    <div class="step" data-s="3"><i></i><span>Save</span></div>
   </div>
 
-  <div class="grab">
+  <div class="glass bar">
     <form id="form">
-      <div class="field-wrap"><span class="link-ico">🔗</span>
-        <input id="url" type="url" placeholder="Paste a video link here…" autocomplete="off" spellcheck="false" required></div>
-      <button type="button" class="btn soft" id="pasteBtn">📋 Paste</button>
-      <button type="submit" class="btn main" id="fetchBtn">Grab it ✨</button>
+      <div class="field"><i data-i="link"></i>
+        <input id="url" type="url" placeholder="Paste a video link" autocomplete="off" spellcheck="false" required></div>
+      <button type="button" class="paste" id="pasteBtn"><i data-i="clip"></i>Paste</button>
+      <button type="submit" class="pill primary" id="fetchBtn">Continue <i data-i="send"></i></button>
     </form>
   </div>
-  <div class="works" id="chips">Works with
-    <span class="chip" data-p="youtube"><i style="background:#FF3B30"></i>YouTube</span>
-    <span class="chip" data-p="tiktok"><i style="background:#25F4EE"></i>TikTok</span>
-    <span class="chip" data-p="instagram"><i style="background:#E1306C"></i>Instagram</span>
-    <span class="chip" data-p="x"><i style="background:var(--text)"></i>X</span>
-    <span class="chip" data-p="facebook"><i style="background:#1877F2"></i>Facebook</span>
-    <span class="chip" data-p="snapchat"><i style="background:#FFD400"></i>Snapchat</span>
-    <span class="chip" data-p="other"><i style="background:var(--accent)"></i>and lots more</span>
+  <div class="works" id="chips">
+    <b data-p="youtube">YouTube</b> <em>·</em> <b data-p="tiktok">TikTok</b> <em>·</em> <b data-p="instagram">Instagram</b> <em>·</em> <b data-p="x">X</b> <em>·</em> <b data-p="facebook">Facebook</b> <em>·</em> <b data-p="snapchat">Snapchat</b> <em>·</em> <b data-p="other">and more</b>
   </div>
-  <div class="err" id="err"></div>
+  <div class="glass err" id="err"><div class="row-i"><i data-i="alert"></i><span id="errMsg"></span></div></div>
 
-  <div class="card" id="card">
+  <div class="glass card" id="card">
     <div class="media">
       <div class="thumb" id="thumb"></div>
       <div class="meta">
+        <div class="src" id="ptag"></div>
         <h2 id="title"></h2>
         <div class="who" id="who"></div>
-        <span class="tag" id="ptag"></span>
       </div>
     </div>
     <div class="pick">
-      <div class="switch tabs">
-        <button class="tab on" data-kind="video">🎬 Video</button>
-        <button class="tab" data-kind="audio">🎧 Audio only</button>
+      <div class="seg tabs">
+        <button class="tab on" data-kind="video">Video</button>
+        <button class="tab" data-kind="audio">Audio</button>
       </div>
     </div>
     <div class="opts" id="opts"></div>
-    <div class="go"><button class="btn main" id="dlBtn">⬇️ Download</button></div>
+    <div class="go"><button class="pill primary" id="dlBtn">Download</button></div>
 
     <div class="progress" id="progress">
-      <span class="big">🚀</span>
-      <div id="pstatus">Getting ready…</div>
+      <div class="pct"><span id="pnum">0</span><sup>%</sup></div>
+      <div id="pstatus">Preparing</div>
       <div class="track"><div class="fill" id="fill"></div></div>
       <div class="pinfo" id="pmeta"></div>
     </div>
 
     <div class="done" id="done">
-      <span class="yay">🎉</span>
-      <h3>Got it!</h3>
-      <div class="ok"><span id="doneName"></span><small id="doneNote"></small></div>
-      <div class="row">
-        <button class="btn soft" id="openFolder">📂 Open folder</button>
-        <button class="btn soft" id="saveCopy">💾 Save a copy</button>
-        <button class="btn main" id="another">➕ Grab another</button>
+      <div class="check"><i data-i="check"></i></div>
+      <h3>Saved</h3>
+      <span id="doneName"></span><small id="doneNote"></small>
+      <div class="actions">
+        <button class="pill ghost" id="openFolder"><i data-i="folder"></i>Show in folder</button>
+        <button class="pill ghost" id="saveCopy"><i data-i="down"></i>Save a copy</button>
+        <button class="pill primary" id="another">New download</button>
       </div>
     </div>
   </div>
 
   <section class="hist">
-    <div class="hhead"><h3>🕘 Your recent grabs</h3><button class="link" id="clearHist">Clear</button></div>
-    <div id="hist"></div>
+    <div class="hhead"><h3>Recent</h3><button class="link" id="clearHist">Clear</button></div>
+    <div class="glass hlist" id="hist"></div>
   </section>
 
-  <footer>Made with 💜 · Only save videos you have the right to keep.</footer>
+  <footer>Only save videos you have the right to keep.</footer>
 </div>
 
 <dialog id="settings">
-  <h3>⚙️ Settings</h3>
-  <label for="saveDir">📁 Save my downloads to</label>
-  <input class="field" id="saveDir">
-  <label for="cookies">🔑 Use my login from</label>
-  <select class="field" id="cookies">
-    <option value="">Don't use a login</option>
+  <h3>Settings</h3>
+  <label for="saveDir">Save location</label>
+  <input class="input" id="saveDir">
+  <label for="cookies">Sign-in from browser</label>
+  <select class="input" id="cookies">
+    <option value="">None</option>
     <option value="chrome">Chrome</option>
     <option value="edge">Microsoft Edge</option>
     <option value="firefox">Firefox</option>
@@ -311,16 +337,16 @@
     <option value="opera">Opera</option>
     <option value="safari">Safari</option>
   </select>
-  <div class="hint">Helps with private or login-only posts (common on Instagram and Facebook). Your login stays on this computer. On Windows, close Chrome/Edge first, or pick Firefox.</div>
-  <label>🛠️ Download engine</label>
-  <div class="row" style="align-items:center">
+  <div class="hint">For private or login-only posts, which are common on Instagram and Facebook. Your login never leaves this computer. On Windows, close Chrome or Edge first, or choose Firefox.</div>
+  <label>Download engine</label>
+  <div class="dlg-row">
     <span id="engine" style="color:var(--muted);font-size:13.5px;flex:2"></span>
-    <button class="btn soft" id="updateBtn" style="flex:1">Update</button>
+    <button class="pill ghost" id="updateBtn">Update</button>
   </div>
-  <div class="hint">If a site stops working, tap Update. Sites change often and updates fix them.</div>
-  <div class="row" style="margin-top:22px">
-    <button class="btn soft" id="closeSettings">Cancel</button>
-    <button class="btn main" id="saveSettings">Save</button>
+  <div class="hint">If a site stops working, update. Sites change often.</div>
+  <div class="dlg-row" style="margin-top:24px">
+    <button class="pill ghost" id="closeSettings">Cancel</button>
+    <button class="pill primary" id="saveSettings">Save</button>
   </div>
 </dialog>
 
@@ -329,14 +355,35 @@ const $ = s => document.querySelector(s);
 const isLocal = ['localhost','127.0.0.1'].includes(location.hostname);
 let info = null, kind = 'video', choice = null, poll = null, lastFile = null, lastJob = null, mode = {hosted: false};
 
+/* ---------- icons ---------- */
+const P = {
+  down: '<path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/>',
+  link: '<path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+  clip: '<rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M8 5H6.5A2.5 2.5 0 0 0 4 7.5v11A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-11A2.5 2.5 0 0 0 17.5 5H16"/>',
+  send: '<path d="M3.4 11.2 20.6 3.6c.6-.3 1.2.3.9.9l-7.6 17.2c-.3.7-1.3.6-1.5-.1l-1.9-6.5a1 1 0 0 0-.6-.6l-6.5-1.9c-.7-.2-.8-1.2-.1-1.5z"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  moon: '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>',
+  auto: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
+  check: '<path d="M5 12.5 10 17.5 19 7"/>',
+  folder: '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.5l2 2H18a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5z"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="m10 8.8 5 3.2-5 3.2z" fill="currentColor"/>',
+  wave: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
+};
+const icon = n => `<svg class="i${n === 'send' ? ' f' : ''}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+function paintIcons(root = document){ root.querySelectorAll('i[data-i]').forEach(el => { el.outerHTML = icon(el.dataset.i).replace('<svg', `<svg${el.id ? ` id="${el.id}"` : ''}`); }); }
+paintIcons();
+
 /* ---------- theme: auto → light → dark ---------- */
-const themes = {auto: ['🌗','Auto'], light: ['☀️','Light'], dark: ['🌙','Dark']};
+const themeNames = {auto: 'Auto', light: 'Light', dark: 'Dark'};
 let theme = document.documentElement.dataset.theme || 'auto';
 function applyTheme(t){
   theme = t;
   if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
   try { t === 'auto' ? localStorage.removeItem('grabbr-theme') : localStorage.setItem('grabbr-theme', t); } catch(e){}
-  $('#themeIco').textContent = themes[t][0]; $('#themeLbl').textContent = themes[t][1];
+  $('#themeBtn').innerHTML = icon(t === 'auto' ? 'auto' : t === 'light' ? 'sun' : 'moon');
+  $('#themeBtn').title = 'Theme: ' + themeNames[t];
 }
 $('#themeBtn').onclick = () => applyTheme({auto:'light', light:'dark', dark:'auto'}[theme]);
 applyTheme(theme);
@@ -345,30 +392,29 @@ applyTheme(theme);
 const api = async (path, body, method) => {
   const r = await fetch(path, {method: method || (body ? 'POST' : 'GET'),
     headers: {'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
-  const j = await r.json().catch(() => ({error: "Hmm, Grabbr isn't answering. Is it still running?"}));
-  if (r.status === 401) { location.href = '/login'; throw new Error('Please log in.'); }
+  const j = await r.json().catch(() => ({error: "Grabbr isn't responding. Check that it's still running."}));
+  if (r.status === 401) { location.href = '/login'; throw new Error('Please sign in.'); }
   if (!r.ok || j.error) throw new Error(j.error || 'Something went wrong.');
   return j;
 };
 const fmtBytes = b => !b ? '' : b > 1e9 ? (b/1e9).toFixed(2)+' GB' : b > 1e7 ? Math.round(b/1e6)+' MB' : b > 1e6 ? (b/1e6).toFixed(1)+' MB' : Math.max(1,Math.round(b/1e3))+' KB';
 const fmtDur = s => { if (!s) return ''; s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
   return (h ? h+':'+String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
-const fmtEta = s => s == null ? '' : s < 60 ? `about ${Math.max(1,s)}s left` : `about ${Math.ceil(s/60)} min left`;
-const platforms = {youtube:['YouTube','#FF3B30'], tiktok:['TikTok','#25F4EE'], instagram:['Instagram','#E1306C'], x:['X','var(--text)'],
-  facebook:['Facebook','#1877F2'], snapchat:['Snapchat','#FFD400'], other:['Web','var(--accent)']};
+const fmtEta = s => s == null ? '' : s < 60 ? `${Math.max(1,s)}s remaining` : `${Math.ceil(s/60)} min remaining`;
+const platforms = {youtube:'YouTube', tiktok:'TikTok', instagram:'Instagram', x:'X', facebook:'Facebook', snapchat:'Snapchat', other:'Web'};
 function qInfo(h){
-  if (h >= 2160) return ['🌟','4K','Ultra sharp, big file'];
-  if (h >= 1440) return ['💎','2K','Super sharp'];
-  if (h >= 1080) return ['📺','1080p','Full HD, great on TV'];
-  if (h >= 720)  return ['📱','720p','HD, perfect for phones'];
-  if (h >= 480)  return ['🍃','480p','Data saver'];
-  return ['🪶', h+'p', 'Tiny file, saves the most data'];
+  if (h >= 2160) return ['4K','Ultra HD'];
+  if (h >= 1440) return ['2K','Quad HD'];
+  if (h >= 1080) return ['1080p','Full HD'];
+  if (h >= 720)  return ['720p','HD'];
+  if (h >= 480)  return ['480p','Standard'];
+  if (h >= 360)  return ['360p','Data saver'];
+  return [h+'p','Low'];
 }
 function setStep(n){
   document.querySelectorAll('.step').forEach(s => { const i = +s.dataset.s;
     s.classList.toggle('on', i === n); s.classList.toggle('did', i < n); });
 }
-
 function detect(u){
   u = u.toLowerCase();
   if (/youtu\.?be/.test(u)) return 'youtube';
@@ -380,44 +426,41 @@ function detect(u){
   return u.startsWith('http') ? 'other' : null;
 }
 function lightChip(){ const p = detect($('#url').value);
-  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.p === p)); }
+  document.querySelectorAll('.works b').forEach(c => c.classList.toggle('on', c.dataset.p === p)); }
 $('#url').addEventListener('input', lightChip);
-function showErr(m){ const e = $('#err'); e.textContent = m; e.style.display = m ? 'block' : 'none'; }
+function showErr(m){ $('#errMsg').textContent = m; $('#err').style.display = m ? 'block' : 'none'; }
 
-/* ---------- step 1: paste & fetch ---------- */
+/* ---------- 1: paste & fetch ---------- */
 $('#pasteBtn').onclick = async () => {
   try { const t = (await navigator.clipboard.readText()).trim(); $('#url').value = t; lightChip();
-        if (detect(t)) $('#form').requestSubmit(); else if (t) showErr("That doesn't look like a link. Copy the link from the app's Share button and try again."); }
-  catch { $('#url').focus(); showErr('Your browser blocked pasting. Press Ctrl+V, or long-press the box and tap Paste.'); }
+        if (detect(t)) $('#form').requestSubmit(); else if (t) showErr("That doesn't look like a link. Use the app's Share → Copy link, then try again."); }
+  catch { $('#url').focus(); showErr('Your browser blocked pasting. Press Ctrl+V, or long-press the field and choose Paste.'); }
 };
-
 $('#form').onsubmit = async e => {
   e.preventDefault(); showErr('');
   const url = $('#url').value.trim(); if (!url) return;
-  const b = $('#fetchBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Looking…';
+  const b = $('#fetchBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
   $('#card').style.display = 'none';
   try { info = await api('/api/info', {url}); info.url = url; renderInfo(); }
   catch (err) { showErr(err.message); setStep(1); }
-  finally { b.disabled = false; b.textContent = 'Grab it ✨'; }
+  finally { b.disabled = false; b.innerHTML = 'Continue ' + icon('send'); }
 };
-
 function renderInfo(){
   $('#title').textContent = info.title;
-  $('#who').textContent = info.uploader ? 'by ' + info.uploader : '';
-  const [pn, pc] = platforms[info.platform] || [info.extractor, 'var(--accent)'];
-  $('#ptag').innerHTML = `<i style="background:${pc}"></i>`; $('#ptag').append(pn);
-  const th = $('#thumb'); th.innerHTML = '🎞️';
+  $('#who').textContent = info.uploader || '';
+  $('#ptag').textContent = platforms[info.platform] || info.extractor || 'Web';
+  const th = $('#thumb'); th.innerHTML = icon('play');
   if (info.thumbnail){ const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = info.thumbnail; i.onerror = () => i.remove(); th.append(i); }
   if (info.duration){ const d = document.createElement('span'); d.className = 'dur'; d.textContent = fmtDur(info.duration); th.append(d); }
   kind = info.has_video ? 'video' : 'audio';
   document.querySelector('.tab[data-kind=video]').style.display = info.has_video ? '' : 'none';
   setTab(kind); resetJobUI();
-  $('#card').style.display = 'block';
+  $('#card').style.display = 'block'; $('#card').classList.remove('glow');
   setStep(2);
-  setTimeout(() => $('#card').scrollIntoView({behavior: 'smooth', block: 'start'}), 50);
+  setTimeout(() => $('#card').scrollIntoView({behavior: 'smooth', block: 'nearest'}), 60);
 }
 
-/* ---------- step 2: pick ---------- */
+/* ---------- 2: choose ---------- */
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.kind));
 function setTab(k){
   kind = k;
@@ -425,81 +468,62 @@ function setTab(k){
   const box = $('#opts'); box.innerHTML = '';
   let list;
   if (k === 'video'){
-    list = info.heights.map(h => { const [e, n, d] = qInfo(h); const sz = fmtBytes(info.sizes[h]);
-      return {q: String(h), e, name: n, sub: d, size: sz ? '~' + sz : ''}; });
-    list.unshift({q: 'best', e: '🏆', name: 'Best', sub: 'Highest quality available'});
+    list = info.heights.map(h => { const [n, d] = qInfo(h); return {q: String(h), name: n, sub: d, size: fmtBytes(info.sizes[h])}; });
+    list.unshift({q: 'best', name: 'Best', sub: 'Highest available'});
   } else {
-    list = [{q:'320', e:'🎶', name:'MP3 320', sub:'Best sound'}, {q:'192', e:'🎵', name:'MP3 192', sub:'Everyday listening'},
-            {q:'128', e:'🍃', name:'MP3 128', sub:'Small file'}, {q:'m4a', e:'🎙️', name:'M4A', sub:'Original sound, untouched'}];
+    list = [{q:'320', name:'MP3', sub:'320 kbps · High'}, {q:'192', name:'MP3', sub:'192 kbps · Standard'},
+            {q:'128', name:'MP3', sub:'128 kbps · Compact'}, {q:'m4a', name:'M4A', sub:'Original audio'}];
   }
   list.forEach(o => {
     const el = document.createElement('button'); el.className = 'opt'; el.dataset.q = o.q;
-    el.innerHTML = `<span class="e">${o.e}</span><b>${o.name}</b><small>${o.sub}</small>${o.size ? `<small class="sz">${o.size}</small>` : ''}`;
+    el.innerHTML = `<div class="top"><b>${o.name}</b>${o.size ? `<span class="sz">${o.size}</span>` : ''}</div><small>${o.sub}</small>`;
     el.onclick = () => { choice = o.q; box.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === el));
-      $('#dlBtn').textContent = `⬇️ Download ${o.name}`; };
+      const label = k === 'audio' && o.name === 'MP3' ? `MP3 · ${o.q} kbps` : o.name;
+      $('#dlBtn').innerHTML = `Download ${label} ` + icon('down'); };
     box.append(el);
   });
-  // default: 1080p (or the best below it) for video, MP3 320 for audio. 4K files are huge.
   const btns = [...box.querySelectorAll('.opt')];
   const pick = k === 'video' ? (btns.find(b => +b.dataset.q && +b.dataset.q <= 1080) || btns[0]) : btns[0];
   pick.click();
 }
-
 function resetJobUI(){ $('#progress').style.display = 'none'; $('#done').style.display = 'none';
   $('.go').style.display = ''; $('#opts').style.display = ''; $('.pick').style.display = ''; }
 
-/* ---------- step 3: download ---------- */
+/* ---------- 3: save ---------- */
 $('#dlBtn').onclick = async () => {
   showErr('');
   try {
     const {job_id} = await api('/api/download', {url: info.url, kind, quality: choice, title: info.title});
     $('.go').style.display = 'none'; $('#opts').style.display = 'none'; $('.pick').style.display = 'none';
     $('#progress').style.display = 'block'; $('#fill').style.width = '0'; $('#fill').classList.remove('pulse');
-    $('#pstatus').textContent = 'Getting ready…'; $('#pmeta').textContent = '';
-    setStep(3);
+    $('#pnum').textContent = '0'; $('#pstatus').textContent = 'Preparing'; $('#pmeta').textContent = '';
+    $('#card').classList.add('glow'); setStep(3);
     clearInterval(poll); poll = setInterval(() => track(job_id), 600);
   } catch (err) { showErr(err.message); }
 };
-
 async function track(id){
   let j; try { j = await api('/api/progress/' + id); } catch { return; }
   const fill = $('#fill');
   if (j.status === 'queued'){
-    fill.classList.add('pulse'); $('#pstatus').textContent = 'In the queue, almost your turn…'; $('#pmeta').textContent = '';
+    fill.classList.add('pulse'); $('#pstatus').textContent = 'Waiting in line'; $('#pmeta').textContent = '';
   } else if (j.status === 'downloading'){
-    fill.classList.remove('pulse'); fill.style.width = j.percent + '%';
-    const what = kind === 'video' && j.part >= 1 ? 'Grabbing the sound' : 'Grabbing your ' + (kind === 'audio' ? 'audio' : 'video');
-    $('#pstatus').textContent = `${what}… ${Math.round(j.percent)}%`;
-    $('#pmeta').textContent = [j.speed ? fmtBytes(j.speed)+'/s' : '', fmtEta(j.eta)].filter(Boolean).join(' · ');
+    fill.classList.remove('pulse'); fill.style.width = j.percent + '%'; $('#pnum').textContent = Math.round(j.percent);
+    $('#pstatus').textContent = kind === 'video' && j.part >= 1 ? 'Downloading audio track' : kind === 'audio' ? 'Downloading audio' : 'Downloading video';
+    $('#pmeta').textContent = [j.speed ? fmtBytes(j.speed)+'/s' : '', fmtEta(j.eta)].filter(Boolean).join('  ·  ');
   } else if (j.status === 'processing'){
-    fill.classList.add('pulse');
-    $('#pstatus').textContent = kind === 'audio' ? 'Turning it into an MP3… 🎧' : 'Stitching picture and sound together… 🧵';
-    $('#pmeta').textContent = 'Nearly there!';
+    fill.classList.add('pulse'); $('#pnum').textContent = '100';
+    $('#pstatus').textContent = kind === 'audio' ? 'Converting audio' : 'Finishing up'; $('#pmeta').textContent = '';
   } else if (j.status === 'done'){
     clearInterval(poll); $('#progress').style.display = 'none'; $('#done').style.display = 'block';
-    $('#doneName').textContent = `${j.filename} (${fmtBytes(j.size)})`; lastFile = j.file; lastJob = j.id;
-    $('#doneNote').textContent = mode.hosted ? `Your download is starting. If it doesn't, tap "Save file". This link expires in ${mode.keep_minutes} min.`
-      : isLocal ? 'Saved in your Grabbr folder.' : 'Your download is starting.';
+    $('#doneName').textContent = `${j.filename} · ${fmtBytes(j.size)}`; lastFile = j.file; lastJob = j.id;
+    $('#doneNote').textContent = mode.hosted ? `Your download should begin automatically. The file is available for ${mode.keep_minutes} minutes.`
+      : isLocal ? 'Saved to your Grabbr folder.' : 'Your download should begin automatically.';
     if (mode.hosted || !isLocal) saveCopy();
-    confetti(); setStep(4); loadHist();
+    setStep(4); loadHist();
   } else if (j.status === 'error'){
-    clearInterval(poll); resetJobUI(); setStep(2); showErr(j.error);
+    clearInterval(poll); resetJobUI(); $('#card').classList.remove('glow'); setStep(2); showErr(j.error);
   }
 }
-
-function confetti(){
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const colors = ['var(--primary)','var(--accent)','#FFD400','#25D0A0','#E1306C'];
-  for (let i = 0; i < 36; i++){
-    const c = document.createElement('i'); c.className = 'confetti';
-    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 240;
-    c.style.background = colors[i % colors.length];
-    c.style.setProperty('--x', Math.cos(a) * d + 'px'); c.style.setProperty('--y', Math.sin(a) * d - 80 + 'px');
-    c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
-    document.body.append(c); setTimeout(() => c.remove(), 1500);
-  }
-}
-
 const saveCopy = (f = lastFile) => { const a = document.createElement('a');
   a.href = mode.hosted ? '/api/get/' + lastJob : '/api/file?path=' + encodeURIComponent(f); a.click(); };
 $('#saveCopy').onclick = () => saveCopy();
@@ -512,16 +536,16 @@ if (!isLocal) $('#openFolder').style.display = 'none';
 async function loadHist(){
   const h = await api('/api/history').catch(() => []);
   const box = $('#hist'); box.innerHTML = '';
-  if (!h.length){ box.innerHTML = '<div class="empty"><span>🍿</span>Nothing here yet. Your grabs will show up here.</div>'; return; }
+  if (!h.length){ box.innerHTML = '<div class="empty">Your downloads will appear here.</div>'; return; }
   h.slice(0, 30).forEach(x => {
     const el = document.createElement('div'); el.className = 'hitem';
-    const q = x.kind === 'audio' ? (x.quality === 'm4a' ? 'M4A' : 'MP3 ' + x.quality) : (x.quality === 'best' ? 'Best' : qInfo(+x.quality)[1]);
-    const icon = x.kind === 'audio' ? '🎧' : '🎬';
-    el.innerHTML = `${x.thumbnail ? `<img referrerpolicy="no-referrer" src="${x.thumbnail}" alt="">` : `<div class="ph">${icon}</div>`}
-      <div class="t"><div></div><small>${(platforms[x.platform] || ['Web'])[0]} · ${q} · ${fmtBytes(x.size)}${x.exists ? '' : ' · file moved'}</small></div>`;
-    const img = el.querySelector('img'); if (img) img.onerror = () => { const p = document.createElement('div'); p.className = 'ph'; p.textContent = icon; img.replaceWith(p); };
+    const q = x.kind === 'audio' ? (x.quality === 'm4a' ? 'M4A' : 'MP3 ' + x.quality) : (x.quality === 'best' ? 'Best' : qInfo(+x.quality)[0]);
+    const ph = icon(x.kind === 'audio' ? 'wave' : 'play');
+    el.innerHTML = `${x.thumbnail ? `<img referrerpolicy="no-referrer" src="${x.thumbnail}" alt="">` : `<div class="ph">${ph}</div>`}
+      <div class="t"><div></div><small>${platforms[x.platform] || 'Web'} · ${q} · ${fmtBytes(x.size)}${x.exists ? '' : ' · moved'}</small></div>`;
+    const img = el.querySelector('img'); if (img) img.onerror = () => { const p = document.createElement('div'); p.className = 'ph'; p.innerHTML = ph; img.replaceWith(p); };
     el.querySelector('.t div').textContent = x.title;
-    if (x.exists){ const b = document.createElement('button'); b.className = 'round'; b.textContent = '💾'; b.title = 'Save a copy'; b.onclick = () => saveCopy(x.file); el.append(b); }
+    if (x.exists){ const b = document.createElement('button'); b.className = 'icon-btn'; b.innerHTML = icon('down'); b.title = 'Save a copy'; b.onclick = () => saveCopy(x.file); el.append(b); }
     box.append(el);
   });
 }
@@ -532,14 +556,14 @@ const dlg = $('#settings');
 $('#settingsBtn').onclick = async () => {
   const s = await api('/api/settings');
   $('#saveDir').value = s.save_dir; $('#cookies').value = s.cookies_browser || '';
-  $('#engine').textContent = 'yt-dlp ' + s.engine_version + (s.ffmpeg ? '' : ' · ⚠️ ffmpeg missing');
+  $('#engine').textContent = 'yt-dlp ' + s.engine_version + (s.ffmpeg ? '' : ' · ffmpeg missing');
   dlg.showModal();
 };
 $('#closeSettings').onclick = () => dlg.close();
 $('#saveSettings').onclick = async () => { await api('/api/settings', {save_dir: $('#saveDir').value, cookies_browser: $('#cookies').value}); dlg.close(); };
 $('#updateBtn').onclick = async () => {
   const b = $('#updateBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-  try { const r = await api('/api/update', {}); $('#engine').textContent = 'yt-dlp ' + r.version + ' · restart Grabbr to apply'; }
+  try { const r = await api('/api/update', {}); $('#engine').textContent = 'yt-dlp ' + r.version + ' · restart to apply'; }
   catch (e) { $('#engine').textContent = 'Update failed: ' + e.message.slice(0, 120); }
   finally { b.disabled = false; b.textContent = 'Update'; }
 };
@@ -549,8 +573,8 @@ $('#updateBtn').onclick = async () => {
   try { mode = await api('/api/settings'); } catch {}
   if (mode.hosted) {
     ['#settingsBtn', '#openFolder', 'section.hist'].forEach(q => $(q).style.display = 'none');
-    $('#saveCopy').textContent = '💾 Save file';
-    if (mode.max_height) $('.sub').textContent = `Paste a link from your favourite app. Grab it in up to ${mode.max_height}p, or just the sound as an MP3.`;
+    $('#saveCopy').innerHTML = icon('down') + 'Save file';
+    if (mode.max_height) $('.sub').textContent = `Paste a link, choose a quality, and keep it. Video up to ${mode.max_height}p, or just the audio.`;
   } else loadHist();
 })();
 $('#url').focus();
